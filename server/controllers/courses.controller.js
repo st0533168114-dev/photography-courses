@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 import courses from "../models/course.js";
+import users from "../models/user.js";
 import { isCloudinaryUrl } from "../services/media.service.js";
-import { toEmbedUrl } from "../services/video.service.js";
+import { isYoutubeEmbed, toEmbedUrl } from "../services/video.service.js";
 
 const allowedTransitions = {
   publish: { from: ["draft", "notAvailable", "archived"], to: "available" },
@@ -48,6 +49,66 @@ const CoursesController = {
         return res.status(404).json({ message: "הקורס לא נמצא" });
       }
       res.status(200).json(course);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  getLessons: async (req, res) => {
+    const { id } = req.params;
+    res.set("Cache-Control", "private, no-store");
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "מזהה הקורס אינו תקין" });
+    }
+    try {
+      const course = await courses.findById(id).select("+lessons");
+      if (!course) {
+        return res.status(404).json({ message: "הקורס לא נמצא" });
+      }
+
+      // ההרשאות נקראות מהמסד כי ה-token לא מתעדכן כשהתפקיד או הסטטוס משתנים
+      const user = req.user
+        ? await users.findById(req.user.userId).select("status role courseIds")
+        : null;
+      const isActive = user?.status === "active";
+      const isAdmin = isActive && user.role === "admin";
+
+      const lessons = course.lessons.map(({ _id, title, duration, videoUrl }) => ({
+        _id,
+        title,
+        duration,
+        embedUrl: toEmbedUrl(videoUrl),
+        ...(isAdmin && { videoUrl }),
+      }));
+
+      // בדיקת המחיר לבדה הייתה חושפת סרטוני Vimeo אם המחיר שונה ל-0 בטעות
+      const isOpen =
+        course.price === 0 &&
+        course.status === "available" &&
+        lessons.every((lesson) => isYoutubeEmbed(lesson.embedUrl));
+
+      if (!isOpen) {
+        if (!user) {
+          return res.status(401).json({ message: "יש להתחבר כדי לצפות בקורס" });
+        }
+        if (!isActive) {
+          return res.status(403).json({ message: "החשבון אינו פעיל. יש לפנות למנהל המערכת" });
+        }
+        const isOwned = user.courseIds.some((courseId) => courseId.equals(course._id));
+        if (!isAdmin && !isOwned) {
+          return res.status(403).json({
+            message: "אין לך גישה לקורס הזה",
+            canPurchase: course.price > 0 && course.status === "available",
+          });
+        }
+      }
+
+      res.status(200).json({
+        _id: course._id,
+        courseName: course.courseName,
+        courseImage: course.courseImage,
+        lessons,
+      });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

@@ -1,5 +1,6 @@
 const YOUTUBE_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com"];
 const VIMEO_HOSTS = ["vimeo.com", "www.vimeo.com"];
+const YOUTUBE_EMBED_PREFIX = "https://www.youtube.com/embed/";
 
 const YOUTUBE_ID = /^[\w-]{11}$/;
 const VIMEO_PATH = /^\/(\d+)(?:\/([a-zA-Z0-9]+))?\/?$/;
@@ -7,7 +8,7 @@ const VIMEO_PLAYER_PATH = /^\/video\/(\d+)\/?$/;
 const VIMEO_HASH = /^[a-zA-Z0-9]+$/;
 
 const toYoutubeEmbed = (videoId) =>
-  YOUTUBE_ID.test(videoId) ? `https://www.youtube.com/embed/${videoId}` : null;
+  YOUTUBE_ID.test(videoId) ? `${YOUTUBE_EMBED_PREFIX}${videoId}` : null;
 
 const toVimeoEmbed = (videoId, hash) => {
   if (!videoId || (hash && !VIMEO_HASH.test(hash))) {
@@ -15,6 +16,9 @@ const toVimeoEmbed = (videoId, hash) => {
   }
   return `https://player.vimeo.com/video/${videoId}${hash ? `?h=${hash}` : ""}`;
 };
+
+export const isYoutubeEmbed = (embedUrl) =>
+  typeof embedUrl === "string" && embedUrl.startsWith(YOUTUBE_EMBED_PREFIX);
 
 export const toEmbedUrl = (videoUrl) => {
   if (typeof videoUrl !== "string" || !URL.canParse(videoUrl)) {

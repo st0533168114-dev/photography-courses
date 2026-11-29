@@ -1,26 +1,31 @@
 import jwt from "jsonwebtoken";
 
 const secretKey = process.env.JWT_SECRET;
-const jwtMiddleware = (req, res, next) => {
-  const authHeader = req.headers.authorization;
+
+export const getTokenUser = (authHeader) => {
   if (!authHeader) {
-    return res.status(401).send({
-      message: "Unauthorized",
-    });
+    return null;
   }
   const token = authHeader.slice(7); // הסרת הקידומת "Bearer " שבתחילת הכותרת
   try {
     const decoded = jwt.verify(token, secretKey);
-    req.user = {
+    return {
       userId: decoded.userId,
       role: decoded.role,
     };
+  } catch {
+    return null;
+  }
+};
 
-    next();
-  } catch (error) {
-    res.status(401).send({
+const jwtMiddleware = (req, res, next) => {
+  const user = getTokenUser(req.headers.authorization);
+  if (!user) {
+    return res.status(401).send({
       message: "Unauthorized",
     });
   }
+  req.user = user;
+  next();
 };
 export default jwtMiddleware;
