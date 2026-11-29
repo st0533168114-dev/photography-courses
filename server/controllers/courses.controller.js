@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import courses from "../models/course.js";
 import { isCloudinaryUrl } from "../services/media.service.js";
+import { toEmbedUrl } from "../services/video.service.js";
 
 const allowedTransitions = {
   publish: { from: ["draft", "notAvailable", "archived"], to: "available" },
@@ -11,6 +12,24 @@ const allowedTransitions = {
 const hasNonCloudinaryImage = ({ courseImage, images }) =>
   (courseImage !== undefined && !isCloudinaryUrl(courseImage)) ||
   (images !== undefined && (!Array.isArray(images) || !images.every(isCloudinaryUrl)));
+
+const getLessonsError = (lessons) => {
+  if (lessons === undefined) {
+    return null;
+  }
+  if (!Array.isArray(lessons)) {
+    return "רשימת השיעורים אינה תקינה";
+  }
+  for (const [index, lesson] of lessons.entries()) {
+    if (typeof lesson?.title !== "string" || !lesson.title.trim()) {
+      return `שיעור ${index + 1}: חסר שם לשיעור`;
+    }
+    if (!toEmbedUrl(lesson.videoUrl)) {
+      return `שיעור ${index + 1}: הקישור לסרטון אינו נתמך`;
+    }
+  }
+  return null;
+};
 
 const CoursesController = {
   get: async (req, res) => {
@@ -44,9 +63,14 @@ const CoursesController = {
       courseDescription,
       courseContent,
       images,
+      lessons,
     } = req.body;
     if (hasNonCloudinaryImage(req.body)) {
       return res.status(400).json({ message: "יש להעלות את תמונת הקורס דרך הטופס" });
+    }
+    const lessonsError = getLessonsError(lessons);
+    if (lessonsError) {
+      return res.status(400).json({ message: lessonsError });
     }
     try {
       const newCourse = new courses({
@@ -58,6 +82,7 @@ const CoursesController = {
         courseDescription,
         courseContent,
         images,
+        lessons,
       });
       await newCourse.save();
       res.status(201).json(newCourse);
@@ -74,6 +99,10 @@ const CoursesController = {
     }
     if (hasNonCloudinaryImage(course)) {
       return res.status(400).json({ message: "יש להעלות את תמונת הקורס דרך הטופס" });
+    }
+    const lessonsError = getLessonsError(course.lessons);
+    if (lessonsError) {
+      return res.status(400).json({ message: lessonsError });
     }
     try {
       const updatedCourse = await courses.findByIdAndUpdate(id, course, {

@@ -42,5 +42,16 @@ const CourseSchema = mongoose.Schema({
     type: [String],
     default: [],
   },
+  lessons: {
+    type: [
+      {
+        title: { type: String, required: true },
+        videoUrl: { type: String, required: true },
+        duration: String,
+      },
+    ],
+    default: [],
+    select: false,
+  },
 });
 export default mongoose.model("courses", CourseSchema);
