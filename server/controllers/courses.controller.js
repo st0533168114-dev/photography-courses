@@ -118,7 +118,6 @@ const CoursesController = {
     const {
       courseName,
       price,
-      youtubeLink,
       courseImage,
       categoryId,
       courseDescription,
@@ -137,7 +136,6 @@ const CoursesController = {
       const newCourse = new courses({
         courseName,
         price,
-        youtubeLink,
         courseImage,
         categoryId,
         courseDescription,

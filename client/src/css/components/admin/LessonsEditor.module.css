@@ -1,0 +1,112 @@
+.editor,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.lessonHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lessonNumber {
+  flex: 1;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-2);
+}
+
+.fields input {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.fields input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.fields .urlInput {
+  grid-column: 1 / -1;
+}
+
+.urlInput:not(:placeholder-shown) {
+  direction: ltr;
+}
+
+.moveBtn,
+.removeBtn,
+.addBtn {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.moveBtn,
+.removeBtn {
+  padding: var(--space-1) var(--space-3);
+}
+
+.moveBtn:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.removeBtn {
+  color: var(--color-error);
+}
+
+.addBtn {
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-4);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.moveBtn:hover:not(:disabled),
+.addBtn:hover {
+  background: var(--color-primary-light);
+}
+
+.removeBtn:hover {
+  background: var(--color-error-bg);
+}

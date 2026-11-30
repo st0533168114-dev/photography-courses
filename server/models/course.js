@@ -12,7 +12,6 @@ const CourseSchema = mongoose.Schema({
     required: true,
     min: 0,
   },
-  youtubeLink: String,
   courseImage: {
     type: String,
     trim: true,
