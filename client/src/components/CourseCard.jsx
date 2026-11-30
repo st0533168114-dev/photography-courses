@@ -17,12 +17,12 @@ export default function CourseCard(props) {
     !isClickable && styles.notClickable,
   ].filter(Boolean).join(" ");
 
-  // קורס חינמי אינו נמכר ולכן אין לו עמוד פרטים - הלחיצה פותחת ישירות את הסרטון ביוטיוב
+  // קורס חינמי אינו נמכר ולכן אין לו עמוד פרטים - הלחיצה פותחת ישירות את עמוד הצפייה
   const handleCardClick = () => {
     if (isPaid) {
       navigate(`/course/${course._id}`);
     } else if (isAvailable) {
-      window.open(course.youtubeLink, "_blank");
+      navigate(`/course/${course._id}/watch`);
     }
   };
 
@@ -34,7 +34,7 @@ export default function CourseCard(props) {
 
   const handleWatchNow = (e) => {
     e.stopPropagation();
-    window.open(course.youtubeLink, "_blank");
+    navigate(`/course/${course._id}/watch`);
   };
 
   return (
