@@ -146,7 +146,8 @@ const CoursesController = {
         lessons,
       });
       await newCourse.save();
-      res.status(201).json(newCourse);
+      const savedCourse = await courses.findById(newCourse._id);
+      res.status(201).json(savedCourse);
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
