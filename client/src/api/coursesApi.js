@@ -8,6 +8,10 @@ export const getCourseById = async (courseId) => {
   const response = await api.get(`/courses/${courseId}`);
   return response.data;
 };
+export const getCourseLessons = async (courseId) => {
+  const response = await api.get(`/courses/${courseId}/lessons`);
+  return response.data;
+};
 export const addCourse = async (course) => {
   const response = await api.post(`/courses`, course);
   return response.data;

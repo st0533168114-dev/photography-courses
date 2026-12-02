@@ -12,7 +12,6 @@ const CourseSchema = mongoose.Schema({
     required: true,
     min: 0,
   },
-  youtubeLink: String,
   courseImage: {
     type: String,
     trim: true,
@@ -41,6 +40,17 @@ const CourseSchema = mongoose.Schema({
   images: {
     type: [String],
     default: [],
+  },
+  lessons: {
+    type: [
+      {
+        title: { type: String, required: true },
+        videoUrl: { type: String, required: true },
+        duration: String,
+      },
+    ],
+    default: [],
+    select: false,
   },
 });
 export default mongoose.model("courses", CourseSchema);

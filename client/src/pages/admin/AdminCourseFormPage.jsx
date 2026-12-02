@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import ImageUploadButton from "../../components/ImageUploadButton";
+import LessonsEditor from "../../components/admin/LessonsEditor";
+import { getCourseLessons } from "../../api/coursesApi";
 import { getCourses, addCourse, updateCourse } from "../../redux/slices/coursesSlice";
 import { getCategories } from "../../redux/slices/categoriesSlice";
 import styles from "../../css/pages/admin/AdminCourseFormPage.module.css";
@@ -23,12 +25,15 @@ const isEditMode = courseId !== undefined && courseId !== "";
     courseImage: "",
     courseDescription: "",
     courseContent: [],
-    youtubeLink: "",
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [contentInput, setContentInput] = useState("");
+  const [lessons, setLessons] = useState([]);
+  const [lessonsReady, setLessonsReady] = useState(false);
+  const [lessonsError, setLessonsError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   // הקטגוריות נדרשות לרשימת הבחירה בטופס
   useEffect(() => {
@@ -61,9 +66,51 @@ const isEditMode = courseId !== undefined && courseId !== "";
       courseImage: course.courseImage || "",
       courseDescription: course.courseDescription || "",
       courseContent: course.courseContent || [],
-      youtubeLink: course.youtubeLink || "",
     });
   }, [courseId, coursesList, isEditMode]);
+
+  // השמירה מחליפה את כל רשימת השיעורים, ולכן היא חסומה עד שהשיעורים הקיימים נטענו
+  useEffect(() => {
+    //מניעת ערבוב בין קורסים שונים אם עוברים בינהם במהלך הטעינה
+    let isCurrent = true;
+
+    const fetchLessons = async () => {
+      setLessons([]);
+      setLessonsError(null);
+      setLessonsReady(!isEditMode);
+      if (!isEditMode) return;
+
+      try {
+        const data = await getCourseLessons(courseId);
+        if (!isCurrent) return;
+
+        // קורס חינמי נטען גם כשה-token פג, אבל בלי הקישורים שנדרשים לשמירה
+        if (data.lessons.some((lesson) => !lesson.videoUrl)) {
+          setLessonsError("לא התקבלו הקישורים לסרטונים. יש להתחבר מחדש כמנהל");
+          return;
+        }
+        setLessons(
+          data.lessons.map(({ _id, title, videoUrl, duration }) => ({
+            key: _id,
+            _id,
+            title,
+            videoUrl,
+            duration: duration || "",
+          }))
+        );
+        setLessonsReady(true);
+      } catch (err) {
+        if (isCurrent) {
+          setLessonsError(err.response?.data?.message || "טעינת השיעורים נכשלה");
+        }
+      }
+    };
+
+    fetchLessons();
+    return () => {
+      isCurrent = false;
+    };
+  }, [courseId, isEditMode, retryCount]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -111,7 +158,12 @@ const isEditMode = courseId !== undefined && courseId !== "";
         courseImage: formData.courseImage || undefined,
         courseDescription: isPaid ? formData.courseDescription : "",
         courseContent: isPaid ? formData.courseContent : [],
-        youtubeLink: !isPaid ? formData.youtubeLink : "",
+        lessons: lessons.map(({ _id, title, videoUrl, duration }) => ({
+          _id,
+          title: title.trim(),
+          videoUrl: videoUrl.trim(),
+          duration: duration.trim(),
+        })),
       };
 
       if (isEditMode) {
@@ -201,7 +253,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
             />
           </div>
 
-          {isPaid ? (
+          {isPaid && (
             <>
               <div className={styles.field}>
                 <label>תיאור הקורס</label>
@@ -246,21 +298,28 @@ const isEditMode = courseId !== undefined && courseId !== "";
                 )}
               </div>
             </>
-          ) : (
-            <div className={styles.field}>
-              <label>קישור יוטיוב</label>
-              <input
-                type="url"
-                name="youtubeLink"
-                value={formData.youtubeLink}
-                onChange={handleInputChange}
-                placeholder="https://youtube.com/watch?v=..."
-              />
-            </div>
           )}
 
+          <section className={styles.lessonsSection}>
+            <h3 className={styles.lessonsTitle}>שיעורים</h3>
+            {lessonsReady && <LessonsEditor lessons={lessons} onChange={setLessons} />}
+            {!lessonsReady && !lessonsError && <p>טוען נתונים...</p>}
+            {lessonsError && (
+              <div className={styles.error}>
+                <p>שגיאה: {lessonsError}. אי אפשר לשמור עד שהשיעורים ייטענו.</p>
+                <button
+                  type="button"
+                  className={styles.retryBtn}
+                  onClick={() => setRetryCount((prev) => prev + 1)}
+                >
+                  נסו שוב
+                </button>
+              </div>
+            )}
+          </section>
+
           <div className={styles.actions}>
-            <button type="submit" className={styles.submitBtn} disabled={loading}>
+            <button type="submit" className={styles.submitBtn} disabled={loading || !lessonsReady}>
               {loading ? "שמור..." : "שמור"}
             </button>
             <button

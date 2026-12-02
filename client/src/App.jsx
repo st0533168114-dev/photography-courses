@@ -34,6 +34,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { checkAuth } from "./redux/slices/authSlice";
 import CourseDetailsPage from "./pages/CourseDetailsPage";
+import CoursePlayerPage from "./pages/CoursePlayerPage";
 
 
 
@@ -74,6 +75,7 @@ function App() {
 
           <Route path="/courses/:categoryId" element={<CoursesPage />}></Route>
           <Route path="/course/:courseId" element={<CourseDetailsPage />}></Route>
+          <Route path="/course/:courseId/watch" element={<CoursePlayerPage />}></Route>
 
           <Route path="/contactUs" element={<ContactUsPage />}></Route>
           <Route path="/login" element={<LoginPage />}></Route>
