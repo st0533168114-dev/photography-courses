@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import * as coursesApi from "../../api/coursesApi";
+import { loginUser, logoutUser } from "./authSlice";
 
 
 export const getCourses = createAsyncThunk("courses/getCourses", async (_, thunkAPI) => {
@@ -70,6 +71,7 @@ export const coursesSlice = createSlice({
   name: "courses",
   initialState: {
     coursesList: [],
+    listStatus: "idle",
     isLoading: false,
     error: null,
   },
@@ -83,15 +85,27 @@ export const coursesSlice = createSlice({
     builder
       .addCase(getCourses.pending, (state) => {
         state.isLoading = true;
+        state.listStatus = "loading";
         state.error = null;
       })
       .addCase(getCourses.fulfilled, (state, action) => {
         state.isLoading = false;
+        state.listStatus = "succeeded";
         state.coursesList = action.payload;
       })
       .addCase(getCourses.rejected, (state, action) => {
         state.isLoading = false;
+        state.listStatus = "failed";
         state.error = action.payload;
+      })
+
+      // מנהלת מקבלת מהשרת גם טיוטות, ולכן כשהמשתמש מתחלף הרשימה נשלפת מחדש
+      .addCase(loginUser.fulfilled, (state) => {
+        state.listStatus = "idle";
+      })
+      .addCase(logoutUser, (state) => {
+        state.listStatus = "idle";
+        state.coursesList = [];
       })
 
       .addCase(getCourseById.pending, (state) => {

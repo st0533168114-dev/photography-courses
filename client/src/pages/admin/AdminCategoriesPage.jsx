@@ -12,9 +12,11 @@ export default function AdminCategoriesPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const categories = useSelector((state) => state.categories.categoriesList || []);
+  const categoriesListStatus = useSelector((state) => state.categories.listStatus);
   const isLoading = useSelector((state) => state.categories.isLoading);
   // רשימת הקורסים נדרשת כדי לחסום מחיקת קטגוריה שיש קורסים המשויכים אליה
   const courses = useSelector((state) => state.courses.coursesList || []);
+  const coursesListStatus = useSelector((state) => state.courses.listStatus);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   // שגיאת שליפה מקומית ולא מהסטור - רק כישלון בטעינה מצדיק להחליף את הטבלה בהודעת שגיאה
@@ -22,11 +24,14 @@ export default function AdminCategoriesPage() {
   const [actionError, setActionError] = useState(null);
 
   useEffect(() => {
+    // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
+    dispatch(clearCategoriesError());
+  }, [dispatch]);
+
+  useEffect(() => {
     const loadCategories = async () => {
-      // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
-      dispatch(clearCategoriesError());
       try {
-        if (categories.length === 0) {
+        if (categoriesListStatus === "idle") {
           await dispatch(getCategories()).unwrap();
         }
       } catch (err) {
@@ -34,14 +39,14 @@ export default function AdminCategoriesPage() {
       }
     };
     loadCategories();
-  }, [dispatch]);
+  }, [dispatch, categoriesListStatus]);
 
   // שליפת קורסים רק אם עדיין לא נשלפו - נדרשים לבדיקת שיוך לפני מחיקת קטגוריה
   useEffect(() => {
-    if (courses.length === 0) {
+    if (coursesListStatus === "idle") {
       dispatch(getCourses());
     }
-  }, [dispatch]);
+  }, [dispatch, coursesListStatus]);
 
   const handleEdit = (categoryId) => {
     navigate(`/admin/categories/${categoryId}/edit`);

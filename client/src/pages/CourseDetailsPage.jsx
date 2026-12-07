@@ -11,6 +11,7 @@ export default function CourseDetailsPage() {
   const {courseId}=useParams();
   const dispatch=useDispatch();
   const coursesList=useSelector((state)=>state.courses.coursesList);
+  const coursesListStatus = useSelector((state) => state.courses.listStatus);
   const isLoading=useSelector((state)=>state.courses.isLoading);
   const error=useSelector((state)=>state.courses.error);
   const course=coursesList.find((c)=>c._id===courseId);
@@ -18,10 +19,13 @@ export default function CourseDetailsPage() {
   useEffect(() => {
     // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
     dispatch(clearCoursesError());
-    if (coursesList.length === 0) {
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (coursesListStatus === "idle") {
       dispatch(getCourses());
     }
-  }, [dispatch]);
+  }, [dispatch, coursesListStatus]);
 
   if (isLoading) return <p className={styles.status}>טוען נתונים...</p>;
   if (error) return <p className={styles.error}>שגיאה: {error}</p>;

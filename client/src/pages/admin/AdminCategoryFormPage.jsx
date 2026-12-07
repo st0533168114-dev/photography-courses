@@ -13,6 +13,7 @@ export default function AdminCategoryFormPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const categoriesList = useSelector((state) => state.categories.categoriesList || []);
+  const categoriesListStatus = useSelector((state) => state.categories.listStatus);
   const isEditMode = categoryId !== undefined && categoryId !== "";
 
   const [formData, setFormData] = useState({
@@ -25,10 +26,10 @@ export default function AdminCategoryFormPage() {
 
   // נדרש לכניסה ישירה לכתובת העריכה, שבה הסטור עדיין ריק
   useEffect(() => {
-    if (isEditMode && categoriesList.length === 0) {
+    if (isEditMode && categoriesListStatus === "idle") {
       dispatch(getCategories());
     }
-  }, [dispatch, isEditMode]);
+  }, [dispatch, isEditMode, categoriesListStatus]);
 
   const category = isEditMode ? categoriesList.find((c) => c._id === categoryId) : undefined;
   // הטופס מתמלא בזמן הרינדור ולא ב-effect, ופעם אחת לכל קטגוריה כדי לא לדרוס את מה שהוקלד
@@ -39,7 +40,7 @@ export default function AdminCategoryFormPage() {
     });
   }
 
-  const isNotFound = isEditMode && categoriesList.length > 0 && !category;
+  const isNotFound = isEditMode && categoriesListStatus === "succeeded" && !category;
   const displayError = isNotFound ? "הקטגוריה לא נמצאה" : error;
 
   const handleInputChange = (e) => {

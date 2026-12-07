@@ -56,6 +56,7 @@ export const categoriesSlice = createSlice({
   name: "categories",
   initialState: {
     categoriesList: [],
+    listStatus: "idle",
     isLoading: false,
     error: null,
   },
@@ -69,14 +70,17 @@ export const categoriesSlice = createSlice({
     builder
       .addCase(getCategories.pending, (state) => {
         state.isLoading = true;
+        state.listStatus = "loading";
         state.error = null;
       })
       .addCase(getCategories.fulfilled, (state, action) => {
         state.isLoading = false;
+        state.listStatus = "succeeded";
         state.categoriesList = action.payload;
       })
       .addCase(getCategories.rejected, (state, action) => {
         state.isLoading = false;
+        state.listStatus = "failed";
         state.error = action.payload;
       })
 

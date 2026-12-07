@@ -17,6 +17,7 @@ export default function AdminUserDetailsPage() {
   const dispatch = useDispatch();
   const authUser = useSelector((state) => state.auth.user);
   const coursesList = useSelector((state) => state.courses.coursesList || []);
+  const coursesListStatus = useSelector((state) => state.courses.listStatus);
   const coursesLoading = useSelector((state) => state.courses.isLoading);
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -69,7 +70,7 @@ export default function AdminUserDetailsPage() {
   useEffect(() => {
     const loadCourses = async () => {
       try {
-        if (coursesList.length === 0) {
+        if (coursesListStatus === "idle") {
           await dispatch(getCourses()).unwrap();
         }
       } catch (err) {
@@ -77,7 +78,7 @@ export default function AdminUserDetailsPage() {
       }
     };
     loadCourses();
-  }, [dispatch]);
+  }, [dispatch, coursesListStatus]);
 
   const handleToggleStatus = async () => {
     const newStatus = user.status === "active" ? "inactive" : "active";

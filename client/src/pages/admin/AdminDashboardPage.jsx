@@ -17,6 +17,7 @@ const quickActions = [
 export default function AdminDashboardPage() {
   const dispatch = useDispatch();
   const coursesList = useSelector((state) => state.courses.coursesList || []);
+  const coursesListStatus = useSelector((state) => state.courses.listStatus);
   const coursesLoading = useSelector((state) => state.courses.isLoading);
 
   const [usersCount, setUsersCount] = useState(0);
@@ -46,10 +47,10 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (coursesList.length === 0) {
+    if (coursesListStatus === "idle") {
       dispatch(getCourses());
     }
-  }, [dispatch]);
+  }, [dispatch, coursesListStatus]);
 
   const activeCoursesCount = coursesList.filter((course) => course.status === "available").length;
 

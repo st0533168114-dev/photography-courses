@@ -13,7 +13,9 @@ export default function AdminCourseFormPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const categories = useSelector((state) => state.categories.categoriesList || []);
+  const categoriesListStatus = useSelector((state) => state.categories.listStatus);
   const coursesList = useSelector((state) => state.courses.coursesList || []);
+  const coursesListStatus = useSelector((state) => state.courses.listStatus);
 
 const isEditMode = courseId !== undefined && courseId !== "";
   const isPaid = courseType === "paid";
@@ -39,17 +41,17 @@ const isEditMode = courseId !== undefined && courseId !== "";
 
   // הקטגוריות נדרשות לרשימת הבחירה בטופס
   useEffect(() => {
-    if (categories.length === 0) {
+    if (categoriesListStatus === "idle") {
       dispatch(getCategories());
     }
-  }, [dispatch]);
+  }, [dispatch, categoriesListStatus]);
 
   // נדרש לכניסה ישירה לכתובת העריכה, שבה הסטור עדיין ריק
   useEffect(() => {
-    if (isEditMode && coursesList.length === 0) {
+    if (isEditMode && coursesListStatus === "idle") {
       dispatch(getCourses());
     }
-  }, [dispatch, isEditMode]);
+  }, [dispatch, isEditMode, coursesListStatus]);
 
   // מילוי הטופס נעשה מתוך הרשימה שבסטור ולא בפנייה נפרדת לשרת עבור קורס בודד.
   // בזמן הרינדור ולא ב-effect, ופעם אחת לכל קורס כדי לא לדרוס את מה שהוקלד
@@ -211,7 +213,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
   };
 
   // הצגת הטופס לפני שהרשימה הגיעה הייתה מרנדרת שדות ריקים ואז קופצת לערכים
-  if (isEditMode && coursesList.length === 0) {
+  if (isEditMode && coursesListStatus !== "succeeded") {
     return <div className={styles.container}>טוען נתונים...</div>;
   }
 

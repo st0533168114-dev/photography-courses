@@ -64,7 +64,9 @@ export default function AdminCoursesPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const categories = useSelector((state) => state.categories.categoriesList || []);
+  const categoriesListStatus = useSelector((state) => state.categories.listStatus);
   const courses = useSelector((state) => state.courses.coursesList || []);
+  const coursesListStatus = useSelector((state) => state.courses.listStatus);
   const loading = useSelector((state) => state.courses.isLoading);
   const [pendingAction, setPendingAction] = useState(null);
   const [actionError, setActionError] = useState(null);
@@ -73,11 +75,14 @@ export default function AdminCoursesPage() {
   const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
+    // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
+    dispatch(clearCoursesError());
+  }, [dispatch]);
+
+  useEffect(() => {
     const loadCourses = async () => {
-      // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
-      dispatch(clearCoursesError());
       try {
-        if (courses.length === 0) {
+        if (coursesListStatus === "idle") {
           await dispatch(getCourses()).unwrap();
         }
       } catch (err) {
@@ -85,14 +90,14 @@ export default function AdminCoursesPage() {
       }
     };
     loadCourses();
-  }, [dispatch]);
+  }, [dispatch, coursesListStatus]);
 
   // שליפת קטגוריות רק אם עדיין לא נשלפו - נדרשות להצגת שם הקטגוריה בטבלה
   useEffect(() => {
-    if (categories.length === 0) {
+    if (categoriesListStatus === "idle") {
       dispatch(getCategories());
     }
-  }, [dispatch]);
+  }, [dispatch, categoriesListStatus]);
 
   const getCategoryName = (categoryId) => {
     const category = categories.find((cat) => cat._id === categoryId);
