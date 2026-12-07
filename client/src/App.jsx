@@ -35,6 +35,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { checkAuth } from "./redux/slices/authSlice";
 import CourseDetailsPage from "./pages/CourseDetailsPage";
 import CoursePlayerPage from "./pages/CoursePlayerPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 
 
@@ -112,6 +113,8 @@ function App() {
 
                 <Route path='contactMessages/list' element={<AdminContactMessagesPage />}></Route>
           </Route>
+
+          <Route path="*" element={<NotFoundPage />}></Route>
         </Routes>
       </BrowserRouter>
     </>
