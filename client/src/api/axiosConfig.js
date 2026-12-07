@@ -18,7 +18,8 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// השרת שולח טוקן חדש בכותרת כשהישן עומד לפוג, וכך מי שפעיל באתר לא מנותק
+// כשהטוקן עומד לפוג, השרת מחזיר טוקן חדש בכותרת X-Token
+// אם הכותרת הגיעה, הטוקן החדש מחליף את הטוקן השמור
 api.interceptors.response.use(
   (response) => {
     const newToken = response.headers["x-token"];
