@@ -10,6 +10,8 @@
   position: relative;
   overflow: hidden;
 
+  /* רקע בצבע המותג כשאין תמונות או שהטעינה נכשלה */
+  background-color: var(--color-primary);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
