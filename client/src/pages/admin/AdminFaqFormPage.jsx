@@ -15,6 +15,7 @@ export default function AdminFaqFormPage() {
   const [isLoading, setIsLoading] = useState(isEditMode);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (!isEditMode) return;
@@ -45,6 +46,17 @@ export default function AdminFaqFormPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errors = {};
+    if (!formData.question.trim()) {
+      errors.question = "יש להזין שאלה";
+    }
+    if (!formData.answer.trim()) {
+      errors.answer = "יש להזין תשובה";
+    }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     setIsSaving(true);
     setError(null);
 
@@ -72,7 +84,7 @@ export default function AdminFaqFormPage() {
 
       {error && <div className={styles.error}>{error}</div>}
 
-      <form onSubmit={handleSubmit} className={styles.form}>
+      <form onSubmit={handleSubmit} className={styles.form} noValidate>
         <div className={styles.formGroup}>
           <label htmlFor="question">שאלה</label>
           <input
@@ -84,6 +96,7 @@ export default function AdminFaqFormPage() {
             placeholder="הכנס את השאלה"
             required
           />
+          {fieldErrors.question && <p className={styles.fieldError}>{fieldErrors.question}</p>}
         </div>
 
         <div className={styles.formGroup}>
@@ -97,6 +110,7 @@ export default function AdminFaqFormPage() {
             rows={6}
             required
           />
+          {fieldErrors.answer && <p className={styles.fieldError}>{fieldErrors.answer}</p>}
         </div>
 
         <div className={styles.buttonGroup}>

@@ -86,3 +86,9 @@
   color: var(--color-error);
   border-color: var(--color-error);
 }
+
+.fieldError {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}

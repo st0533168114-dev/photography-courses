@@ -35,6 +35,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
   const [lessonsError, setLessonsError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const [loadedCourseId, setLoadedCourseId] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   // הקטגוריות נדרשות לרשימת הבחירה בטופס
   useEffect(() => {
@@ -143,9 +144,39 @@ const isEditMode = courseId !== undefined && courseId !== "";
     }));
   };
 
+  const validateCourse = () => {
+    const errors = {};
+    if (!formData.courseName.trim()) {
+      errors.courseName = "יש להזין שם קורס";
+    }
+    if (!formData.categoryId) {
+      errors.categoryId = "יש לבחור קטגוריה";
+    }
+    if (isPaid && (formData.price === "" || Number(formData.price) < 0)) {
+      errors.price = "יש להזין מחיר תקין";
+    }
+    const lessonErrors = {};
+    lessons.forEach((lesson) => {
+      if (!lesson.title.trim()) {
+        lessonErrors[lesson.key] = "יש להזין שם לשיעור";
+      } else if (!lesson.videoUrl.trim().startsWith("https://")) {
+        lessonErrors[lesson.key] = "הקישור לסרטון חייב להתחיל ב-https://";
+      }
+    });
+    if (Object.keys(lessonErrors).length > 0) {
+      errors.lessons = lessonErrors;
+    }
+    return errors;
+  };
+
   // השדות הלא רלוונטיים לסוג הקורס נשלחים ריקים, כדי שמעבר מקורס בתשלום לחינמי ינקה אותם במסד
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errors = validateCourse();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -193,7 +224,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
 
         {displayError && <div className={styles.error}>{displayError}</div>}
 
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
           <div className={styles.field}>
             <label>שם הקורס *</label>
             <input
@@ -204,6 +235,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
               required
               placeholder="הכנס שם קורס"
             />
+            {fieldErrors.courseName && <p className={styles.fieldError}>{fieldErrors.courseName}</p>}
           </div>
 
           <div className={styles.field}>
@@ -221,6 +253,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
                 </option>
               ))}
             </select>
+            {fieldErrors.categoryId && <p className={styles.fieldError}>{fieldErrors.categoryId}</p>}
           </div>
 
           {isPaid && (
@@ -236,6 +269,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
                 step="0.01"
                 placeholder="הכנס מחיר"
               />
+              {fieldErrors.price && <p className={styles.fieldError}>{fieldErrors.price}</p>}
             </div>
           )}
 
@@ -301,7 +335,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
 
           <section className={styles.lessonsSection}>
             <h3 className={styles.lessonsTitle}>שיעורים</h3>
-            {lessonsReady && <LessonsEditor lessons={lessons} onChange={setLessons} />}
+            {lessonsReady && <LessonsEditor lessons={lessons} onChange={setLessons} errors={fieldErrors.lessons} />}
             {!lessonsReady && !lessonsError && <p>טוען נתונים...</p>}
             {lessonsError && (
               <div className={styles.error}>

@@ -60,7 +60,7 @@ export default function SignUpPage() {
         <div className={styles.card}>
           <h1 className={styles.title}>הרשמה</h1>
           {formError && <div className={styles.error}>{formError}</div>}
-          <form className={styles.form} onSubmit={handleRegister}>
+          <form className={styles.form} onSubmit={handleRegister} noValidate>
             <div className={styles.field}>
               <input
                 className={styles.input}

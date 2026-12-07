@@ -134,7 +134,7 @@ export default function ProfilePage() {
 
         <div className={styles.card}>
           {isEditing ? (
-            <form className={styles.form} onSubmit={handleSave}>
+            <form className={styles.form} onSubmit={handleSave} noValidate>
               {saveError && <p className={styles.error}>{saveError}</p>}
 
               <label className={styles.field}>

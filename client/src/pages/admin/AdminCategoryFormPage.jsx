@@ -21,6 +21,7 @@ export default function AdminCategoryFormPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [loadedCategoryId, setLoadedCategoryId] = useState(null);
+  const [nameError, setNameError] = useState(null);
 
   // נדרש לכניסה ישירה לכתובת העריכה, שבה הסטור עדיין ריק
   useEffect(() => {
@@ -51,6 +52,11 @@ export default function AdminCategoryFormPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.categoryName.trim()) {
+      setNameError("יש להזין שם קטגוריה");
+      return;
+    }
+    setNameError(null);
     setLoading(true);
     setError(null);
 
@@ -74,7 +80,7 @@ export default function AdminCategoryFormPage() {
 
       {displayError && <div className={styles.error}>{displayError}</div>}
 
-      <form onSubmit={handleSubmit} className={styles.form}>
+      <form onSubmit={handleSubmit} className={styles.form} noValidate>
         <div className={styles.formGroup}>
           <label htmlFor="categoryName">שם קטגוריה</label>
           <input
@@ -86,6 +92,7 @@ export default function AdminCategoryFormPage() {
             placeholder="הכנס שם קטגוריה"
             required
           />
+          {nameError && <p className={styles.fieldError}>{nameError}</p>}
         </div>
 
         <div className={styles.buttonGroup}>

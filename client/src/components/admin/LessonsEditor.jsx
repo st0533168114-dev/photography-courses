@@ -3,7 +3,7 @@ import LessonsPaste from "./LessonsPaste";
 import styles from "../../css/components/admin/LessonsEditor.module.css";
 
 export default function LessonsEditor(props) {
-  const { lessons, onChange } = props;
+  const { lessons, onChange, errors = {} } = props;
 
   const handleAdd = () => {
     onChange([...lessons, { key: nanoid(), title: "", videoUrl: "", duration: "" }]);
@@ -107,6 +107,7 @@ export default function LessonsEditor(props) {
                 aria-label={`קישור לסרטון של שיעור ${index + 1}`}
               />
             </div>
+            {errors[lesson.key] && <p className={styles.fieldError}>{errors[lesson.key]}</p>}
           </li>
         ))}
       </ol>

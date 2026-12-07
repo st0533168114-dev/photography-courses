@@ -105,7 +105,7 @@ export default function AdminUserFormPage() {
 
         {saveError && <div className={styles.error}>{saveError}</div>}
 
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
           <div className={styles.field}>
             <label htmlFor="firstName">שם פרטי *</label>
             <input
