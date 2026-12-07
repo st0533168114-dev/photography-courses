@@ -51,13 +51,8 @@ const isEditMode = courseId !== undefined && courseId !== "";
 
   // מילוי הטופס נעשה מתוך הרשימה שבסטור ולא בפנייה נפרדת לשרת עבור קורס בודד
   useEffect(() => {
-    if (!isEditMode || coursesList.length === 0) return;
-
     const course = coursesList.find((c) => c._id === courseId);
-    if (!course) {
-      setError("הקורס לא נמצא");
-      return;
-    }
+    if (!isEditMode || !course) return;
 
     setFormData({
       courseName: course.courseName || "",
@@ -111,6 +106,9 @@ const isEditMode = courseId !== undefined && courseId !== "";
       isCurrent = false;
     };
   }, [courseId, isEditMode, retryCount]);
+
+  const isNotFound = isEditMode && coursesList.length > 0 && !coursesList.some((c) => c._id === courseId);
+  const displayError = isNotFound ? "הקורס לא נמצא" : error;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -192,7 +190,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
           {isEditMode ? "עריכת קורס" : "קורס חדש"} - {isPaid ? "בתשלום" : "חינמי"}
         </h2>
 
-        {error && <div className={styles.error}>{error}</div>}
+        {displayError && <div className={styles.error}>{displayError}</div>}
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.field}>

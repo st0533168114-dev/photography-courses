@@ -30,18 +30,16 @@ export default function AdminCategoryFormPage() {
 
   // מילוי הטופס בעריכה - שליפה ידנית מתוך מערך הקטגוריות שב-state, בלי פנייה נוספת לשרת
   useEffect(() => {
-    if (!isEditMode || categoriesList.length === 0) return;
-
     const category = categoriesList.find((c) => c._id === categoryId);
-    if (!category) {
-      setError("הקטגוריה לא נמצאה");
-      return;
-    }
+    if (!isEditMode || !category) return;
 
     setFormData({
       categoryName: category.categoryName || "",
     });
   }, [categoryId, categoriesList, isEditMode]);
+
+  const isNotFound = isEditMode && categoriesList.length > 0 && !categoriesList.some((c) => c._id === categoryId);
+  const displayError = isNotFound ? "הקטגוריה לא נמצאה" : error;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -74,7 +72,7 @@ export default function AdminCategoryFormPage() {
     <div className={styles.container}>
       <h2>{isEditMode ? "עריכת קטגוריה" : "הוספת קטגוריה"}</h2>
 
-      {error && <div className={styles.error}>{error}</div>}
+      {displayError && <div className={styles.error}>{displayError}</div>}
 
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.formGroup}>
