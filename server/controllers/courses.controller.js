@@ -10,9 +10,7 @@ const allowedTransitions = {
   archive: { from: ["available", "notAvailable"], to: "archived" },
 };
 
-const hasNonCloudinaryImage = ({ courseImage, images }) =>
-  (courseImage !== undefined && !isCloudinaryUrl(courseImage)) ||
-  (images !== undefined && (!Array.isArray(images) || !images.every(isCloudinaryUrl)));
+const hasNonCloudinaryImage = ({ courseImage }) => courseImage !== undefined && !isCloudinaryUrl(courseImage);
 
 const getLessonsError = (lessons) => {
   if (lessons === undefined) {
@@ -122,7 +120,6 @@ const CoursesController = {
       categoryId,
       courseDescription,
       courseContent,
-      images,
       lessons,
     } = req.body;
     if (hasNonCloudinaryImage(req.body)) {
@@ -140,7 +137,6 @@ const CoursesController = {
         categoryId,
         courseDescription,
         courseContent,
-        images,
         lessons,
       });
       await newCourse.save();

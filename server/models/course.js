@@ -37,10 +37,6 @@ const CourseSchema = mongoose.Schema({
     type: [String],
     default: [],
   },
-  images: {
-    type: [String],
-    default: [],
-  },
   lessons: {
     type: [
       {
