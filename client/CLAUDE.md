@@ -44,17 +44,21 @@ Every file that consumes a slice is written the same way. Deviating is a review 
 // one useSelector per field, never a destructured object literal
 const coursesList = useSelector((state) => state.courses.coursesList || []);
 const isLoading = useSelector((state) => state.courses.isLoading);
+const coursesListStatus = useSelector((state) => state.courses.listStatus);
 
-// secondary data the page only reads: fetch it only if the store is empty.
-// Hebrew "why" comment above, condition on `.length === 0`, dependency array is [dispatch] alone
+// fetch the list only if it hasn't been fetched yet. An empty list is not "not loaded",
+// so the condition is on listStatus, never on `.length === 0`.
+// listStatus is in the dependency array: login/logout reset it to "idle" and the page refetches
 useEffect(() => {
-  if (coursesList.length === 0) {
+  if (coursesListStatus === "idle") {
     dispatch(getCourses());
   }
-}, [dispatch]);
+}, [dispatch, coursesListStatus]);
 ```
 
-- **A page's own primary fetch** additionally wraps `dispatch(...).unwrap()` in `try/catch` and stores the message in a **local** `loadError` state — the slice's `error` is never read for this. A failed mutation elsewhere leaves an error stuck in the global slice, which would otherwise replace this page's table with a stale error. Pages that own a slice's list also `dispatch(clearXxxError())` first (`AdminCoursesPage`, `AdminCategoriesPage`).
+- **A page's own primary fetch** additionally wraps `dispatch(...).unwrap()` in `try/catch` and stores the message in a **local** `loadError` state — the slice's `error` is never read for this. A failed mutation elsewhere leaves an error stuck in the global slice, which would otherwise replace this page's table with a stale error.
+- `dispatch(clearXxxError())` goes in its **own** `useEffect` with `[dispatch]`, never in the fetch effect: the fetch effect re-runs when `listStatus` changes, and would wipe the error of a failed fetch (`AdminCoursesPage`, `AdminCategoriesPage`, `CoursesPage`).
+- "Loaded" checks (show the form, "not found") use `listStatus === "succeeded"`, not the list length (`AdminCourseFormPage`, `AdminCategoryFormPage`).
 - Reference implementations: `AdminCoursesPage.jsx`, `AdminCategoriesPage.jsx`, `AdminCourseFormPage.jsx`, `CoursesPage.jsx`, `MyCoursesPage.jsx`.
 
 ## Async and errors
