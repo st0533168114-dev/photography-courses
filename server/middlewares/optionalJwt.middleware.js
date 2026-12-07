@@ -1,10 +1,7 @@
-import { getTokenUser } from "./jwt.middleware.js";
+import { authenticate } from "./jwt.middleware.js";
 
-const optionalJwtMiddleware = (req, res, next) => {
-  const user = getTokenUser(req.headers.authorization);
-  if (user) {
-    req.user = user;
-  }
+const optionalJwtMiddleware = async (req, res, next) => {
+  await authenticate(req, res);
   next();
 };
 export default optionalJwtMiddleware;

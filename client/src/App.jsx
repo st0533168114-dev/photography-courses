@@ -26,6 +26,7 @@ import AdminFaqPage from "./pages/admin/AdminFaqPage";
 import AdminFaqFormPage from "./pages/admin/AdminFaqFormPage";
 import AdminContactMessagesPage from "./pages/admin/AdminContactMessagesPage";
 import AdminRoute from "./components/AdminRoute";
+import SessionExpiryListener from "./components/SessionExpiryListener";
 import CreateOrderPage from "./pages/CreateOrderPage";
 import PaymentConfirmationPage from "./pages/PaymentConfirmationPage";
 
@@ -60,6 +61,7 @@ function App() {
   return (
     <>
       <BrowserRouter>
+        <SessionExpiryListener />
         <Routes>
           <Route path="/" element={<HomePage />}></Route>
           <Route path="/about" element={<AboutPage />}></Route>

@@ -1,9 +1,8 @@
 import mongoose from "mongoose";
 import users from "../models/user.js";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { syncPendingPayments } from "../services/payment.service.js";
-const secretKey = process.env.JWT_SECRET;
+import { signToken } from "../services/token.service.js";
 // כשהמשתמש לא קיים משווים מול hash מדומה, כדי שזמן התגובה יהיה זהה לזה של סיסמה שגויה
 // ותוקף לא יוכל להסיק מכך אילו כתובות מייל קיימות
 const DUMMY_HASH = "$2b$10$cvyu/pR27Zu4Y0L1H4Dp/u8KNKlHjvgKH9uJVk6vh9zQqMA6NEEkG";
@@ -87,14 +86,7 @@ const UsersController = {
         phoneNumber,
       });
       await newUser.save();
-      const token = jwt.sign(
-        {
-          userId: newUser._id,
-          role: newUser.role,
-        },
-        secretKey,
-        { expiresIn: "2h" }
-      );
+      const token = signToken(newUser);
 
       res.status(201).json({
         token,
@@ -178,14 +170,7 @@ const UsersController = {
       if (user.status === "inactive") {
         return res.status(403).json({ message: "החשבון אינו פעיל. יש לפנות למנהל המערכת" });
       }
-      const token = jwt.sign(
-        {
-          userId: user._id,
-          role: user.role,
-        },
-        secretKey,
-        { expiresIn: "2h" }
-      );
+      const token = signToken(user);
       res.json({
         token,
         user: {
