@@ -23,7 +23,6 @@ export default function Header() {
         <NavLink to="/categories" className={navLinkClassName}>קורסים</NavLink>
         <NavLink to="/contactUs" className={navLinkClassName}>צור קשר</NavLink>
       </nav>
-      {/* למנהל לא מוצגים סל קניות ו"הקורסים שלי" - הוא אינו רוכש קורסים במערכת */}
       <div className={styles.actions}>
         {isLoggedIn ? (
           <>
