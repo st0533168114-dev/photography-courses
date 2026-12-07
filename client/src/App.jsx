@@ -36,6 +36,7 @@ import { checkAuth } from "./redux/slices/authSlice";
 import CourseDetailsPage from "./pages/CourseDetailsPage";
 import CoursePlayerPage from "./pages/CoursePlayerPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import styles from "./css/App.module.css";
 
 
 
@@ -51,10 +52,7 @@ function App() {
   // חוסם את רינדור הראוטים עד לסיום הבדיקה, אחרת משתמש מחובר היה נשלח רגע למסך התחברות
   if (isCheckingAuth) {
     return (
-      <div
-        className="loading-container"
-        style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}
-      >
+      <div className={styles.loadingContainer}>
         <h3>טוען נתונים, אנא המתן...</h3>
       </div>
     );
