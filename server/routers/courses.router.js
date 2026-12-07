@@ -7,6 +7,8 @@ const CoursesRouter = express.Router();
 
 // פתוח לכולם, אבל מנהלת מחוברת מקבלת גם טיוטות
 CoursesRouter.get("/", optionalJwtMiddleware, CoursesController.get);
+// פתוח לכולם, כי המספר מוצג בדף הבית
+CoursesRouter.get("/count", CoursesController.getCount);
 // פתוח גם ללא התחברות בגלל הקורסים החינמיים. הגישה נבדקת בקונטרולר
 CoursesRouter.get("/:id/lessons", optionalJwtMiddleware, CoursesController.getLessons);
 CoursesRouter.get("/:id", optionalJwtMiddleware, CoursesController.getById);

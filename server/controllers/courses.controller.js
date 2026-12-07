@@ -52,6 +52,14 @@ const CoursesController = {
       res.status(500).json({ error: error.message });
     }
   },
+  getCount: async (req, res) => {
+    try {
+      const count = await courses.countDocuments({ status: "available" });
+      res.status(200).json({ count });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
   getById: async (req, res) => {
     const id = req.params.id;
     try {
