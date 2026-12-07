@@ -194,9 +194,6 @@ export default function AdminUserDetailsPage() {
             {user.firstName} {user.lastName}
           </span>
 
-          <span className={styles.label}>שם משתמש</span>
-          <span className={styles.value}>{user.userName}</span>
-
           <span className={styles.label}>אימייל</span>
           <span className={styles.value}>{user.email}</span>
 

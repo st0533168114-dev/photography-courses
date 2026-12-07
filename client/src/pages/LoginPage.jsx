@@ -7,7 +7,7 @@ import Footer from "../layout/Footer";
 import styles from "../css/pages/LoginPage.module.css";
 
 export default function LoginPage() {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState(null);
 
@@ -28,13 +28,13 @@ export default function LoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    if (!username || !password) {
+    if (!email || !password) {
       setFormError("נא למלא את כל השדות");
       return;
     }
 
     setFormError(null);
-    const resultAction = await dispatch(loginUser({ userName: username, password: password }));
+    const resultAction = await dispatch(loginUser({ email, password }));
 
     if (loginUser.rejected.match(resultAction)) {
       setFormError(resultAction.payload || "פרטי התחברות שגויים או שאינך רשום במערכת");
@@ -55,10 +55,10 @@ export default function LoginPage() {
             <div className={styles.field}>
               <input
                 className={styles.input}
-                type="text"
-                placeholder="שם משתמש"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                type="email"
+                placeholder="אימייל"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className={styles.field}>

@@ -17,12 +17,8 @@ const UserSchema = mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-  },
-  // מזהה ההתחברות בפועל, ולכן חייב להיות ייחודי
-  userName: {
-    type: String,
-    required: true,
-    unique: true,
+    lowercase: true,
+    trim: true,
   },
   password: {
     type: String,

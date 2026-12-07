@@ -5,11 +5,11 @@ import bcrypt from "bcrypt";
 import { syncPendingPayments } from "../services/payment.service.js";
 const secretKey = process.env.JWT_SECRET;
 // כשהמשתמש לא קיים משווים מול hash מדומה, כדי שזמן התגובה יהיה זהה לזה של סיסמה שגויה
-// ותוקף לא יוכל להסיק מכך אילו שמות משתמש קיימים
+// ותוקף לא יוכל להסיק מכך אילו כתובות מייל קיימות
 const DUMMY_HASH = "$2b$10$cvyu/pR27Zu4Y0L1H4Dp/u8KNKlHjvgKH9uJVk6vh9zQqMA6NEEkG";
 
 const SALT_ROUNDS = 10;
-const SELF_EDITABLE = ["firstName", "lastName", "email", "userName", "phoneNumber", "password"];
+const SELF_EDITABLE = ["firstName", "lastName", "email", "phoneNumber", "password"];
 const hashPassword = (password) => bcrypt.hash(password, SALT_ROUNDS);
 
 const UsersController = {
@@ -59,23 +59,22 @@ const UsersController = {
   },
 
   post: async (req, res) => {
-    const { firstName, lastName, email, userName, password, phoneNumber } = req.body;
+    const { firstName, lastName, email, password, phoneNumber } = req.body;
 
-    if (!firstName || !lastName || !email || !userName || !password || !phoneNumber) {
+    if (!firstName || !lastName || !email || !password || !phoneNumber) {
       return res.status(400).json({ message: "יש למלא את כל שדות החובה" });
     }
 
     try {
-      const existingUser = await users.findOne({ $or: [{ email }, { userName }] });
+      const existingUser = await users.findOne({ email });
       if (existingUser) {
-        return res.status(400).json({ message: "האימייל או שם המשתמש כבר קיימים במערכת" });
+        return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
       }
 
       const newUser = new users({
         firstName,
         lastName,
         email,
-        userName,
         password: await hashPassword(password),
         phoneNumber,
       });
@@ -96,7 +95,6 @@ const UsersController = {
           firstName: newUser.firstName,
           lastName: newUser.lastName,
           email: newUser.email,
-          userName: newUser.userName,
           phoneNumber: newUser.phoneNumber,
           courseIds: newUser.courseIds,
           role: newUser.role,
@@ -104,6 +102,9 @@ const UsersController = {
         },
       });
     } catch (error) {
+      if (error.code === 11000) {
+        return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
+      }
       res.status(500).json({ error: error.message });
     }
   },
@@ -135,30 +136,27 @@ const UsersController = {
       res.status(200).json(updatedUser);
     } catch (error) {
       if (error.code === 11000) {
-        const message = error.keyPattern?.email
-          ? "האימייל כבר קיים במערכת"
-          : "שם המשתמש כבר קיים במערכת";
-        return res.status(400).json({ message });
+        return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
       }
       res.status(500).json({ error: error.message });
     }
   },
   login: async (req, res) => {
-    const { userName, password } = req.body ?? {};
+    const { email, password } = req.body ?? {};
 
     // בדיקת סוג ולא רק קיום: אובייקט כמו { "$ne": null } היה עובר לשאילתה של Mongo כאופרטור
-    if (typeof userName !== "string" || typeof password !== "string" || !userName || !password) {
-      return res.status(400).json({ message: "יש להזין שם משתמש וסיסמה" });
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
+      return res.status(400).json({ message: "יש להזין מייל וסיסמה" });
     }
 
     try {
-      const user = await users.findOne({ userName });
+      const user = await users.findOne({ email: email.trim().toLowerCase() });
       const isValidPassword = user
         ? await bcrypt.compare(password, user.password)
         : await bcrypt.compare(password, DUMMY_HASH);
 
       if (!user || !isValidPassword) {
-        return res.status(401).json({ message: "שם משתמש או סיסמה שגויים" });
+        return res.status(401).json({ message: "מייל או סיסמה שגויים" });
       }
       if (user.status === "inactive") {
         return res.status(403).json({ message: "החשבון אינו פעיל. יש לפנות למנהל המערכת" });
@@ -178,7 +176,6 @@ const UsersController = {
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
-          userName: user.userName,
           phoneNumber: user.phoneNumber,
           courseIds: user.courseIds,
           role: user.role,

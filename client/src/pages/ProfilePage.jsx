@@ -11,7 +11,6 @@ import styles from "../css/pages/ProfilePage.module.css";
 const EMPTY_FORM = {
   firstName: "",
   lastName: "",
-  userName: "",
   email: "",
   phoneNumber: "",
 };
@@ -51,7 +50,6 @@ export default function ProfilePage() {
     setFormData({
       firstName: user.firstName || "",
       lastName: user.lastName || "",
-      userName: user.userName || "",
       email: user.email || "",
       phoneNumber: user.phoneNumber || "",
     });
@@ -156,18 +154,6 @@ export default function ProfilePage() {
               </label>
 
               <label className={styles.field}>
-                <span className={styles.label}>שם משתמש</span>
-                <input
-                  className={styles.input}
-                  type="text"
-                  name="userName"
-                  value={formData.userName}
-                  onChange={handleFieldChange}
-                  required
-                />
-              </label>
-
-              <label className={styles.field}>
                 <span className={styles.label}>אימייל</span>
                 <input
                   className={styles.input}
@@ -212,9 +198,6 @@ export default function ProfilePage() {
                 <span className={styles.value}>
                   {user.firstName} {user.lastName}
                 </span>
-
-                <span className={styles.label}>שם משתמש</span>
-                <span className={styles.value}>{user.userName}</span>
 
                 <span className={styles.label}>אימייל</span>
                 <span className={styles.value}>{user.email}</span>

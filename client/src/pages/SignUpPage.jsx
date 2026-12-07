@@ -12,7 +12,6 @@ export default function SignUpPage() {
     lastName: "",
     phoneNumber: "",
     email: "",
-    userName: "",
     password: "",
   });
 
@@ -95,17 +94,6 @@ export default function SignUpPage() {
                 name="email"
                 placeholder="אימייל"
                 value={formData.email}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className={styles.field}>
-              <input
-                className={styles.input}
-                type="text"
-                name="userName"
-                placeholder="שם משתמש"
-                value={formData.userName}
                 onChange={handleChange}
                 required
               />

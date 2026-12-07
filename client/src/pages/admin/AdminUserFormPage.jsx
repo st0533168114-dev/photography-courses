@@ -17,7 +17,7 @@ export default function AdminUserFormPage() {
     role: "user",
     status: "active",
   });
-  const [userName, setUserName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [saveError, setSaveError] = useState(null);
@@ -39,7 +39,7 @@ export default function AdminUserFormPage() {
           role: user.role || "user",
           status: user.status || "active",
         });
-        setUserName(user.userName || "");
+        setFullName(`${user.firstName} ${user.lastName}`);
         setLoadError(null);
       } catch (err) {
         setLoadError(err.response?.data?.message || "שגיאה בטעינת פרטי המשתמש");
@@ -94,7 +94,7 @@ export default function AdminUserFormPage() {
       <AdminPageHeader title="עריכת פרטי משתמש" />
 
       <div className={styles.formCard}>
-        {userName && <p className={styles.subtitle}>שם משתמש: {userName}</p>}
+        <p className={styles.subtitle}>{fullName}</p>
 
         {saveError && <div className={styles.error}>{saveError}</div>}
 
