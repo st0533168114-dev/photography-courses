@@ -1,6 +1,6 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import homeImages from "../models/homeImage.js";
+import siteImages from "../models/siteImage.js";
 
 const CLOUDINARY_BASE = "https://res.cloudinary.com/tcs2p8ac/image/upload/w_1920,c_limit,q_auto,f_webp";
 
@@ -26,7 +26,7 @@ const run = async () => {
   console.log(`מסד: ${mongoose.connection.host}/${mongoose.connection.name}`);
 
   // הרצה חוזרת לא מכפילה תמונות: מכניסים רק כשאין עדיין תמונות באנר
-  const existing = await homeImages.countDocuments({ section: "hero" });
+  const existing = await siteImages.countDocuments({ section: "hero" });
   if (existing > 0) {
     console.log(`כבר יש ${existing} תמונות באנר במסד, לא הוכנס כלום`);
     return;
@@ -36,7 +36,7 @@ const run = async () => {
     return;
   }
   const docs = HERO_IMAGES.map((imageUrl, order) => ({ imageUrl, section: "hero", order }));
-  await homeImages.insertMany(docs);
+  await siteImages.insertMany(docs);
   console.log(`הוכנסו ${docs.length} תמונות באנר`);
 };
 

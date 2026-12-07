@@ -1,21 +1,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import * as homeImageApi from "../../api/homeImageApi";
+import * as siteImageApi from "../../api/siteImageApi";
 
 // נטענות כל התמונות, של הבאנר ושל הגלריה, והקומפוננטות מסננות לפי section
-export const getHomeImages = createAsyncThunk("homeImages/getHomeImages", async (_, thunkAPI) => {
+export const getSiteImages = createAsyncThunk("siteImages/getSiteImages", async (_, thunkAPI) => {
   try {
-    const response = await homeImageApi.getHomeImages();
+    const response = await siteImageApi.getSiteImages();
     return response;
   } catch (error) {
     return thunkAPI.rejectWithValue(error.response?.data?.message || "שליפת התמונות נכשלה");
   }
 });
 
-export const addHomeImage = createAsyncThunk(
-  "homeImages/addHomeImage",
-  async (homeImage, thunkAPI) => {
+export const addSiteImage = createAsyncThunk(
+  "siteImages/addSiteImage",
+  async (siteImage, thunkAPI) => {
     try {
-      const response = await homeImageApi.addHomeImage(homeImage);
+      const response = await siteImageApi.addSiteImage(siteImage);
       return response;
     } catch (error) {
       return thunkAPI.rejectWithValue(error.response?.data?.message || "הוספת התמונה נכשלה");
@@ -23,11 +23,11 @@ export const addHomeImage = createAsyncThunk(
   }
 );
 
-export const updateHomeImage = createAsyncThunk(
-  "homeImages/updateHomeImage",
-  async ({ homeImageId, homeImageToUpdate }, thunkAPI) => {
+export const updateSiteImage = createAsyncThunk(
+  "siteImages/updateSiteImage",
+  async ({ siteImageId, siteImageToUpdate }, thunkAPI) => {
     try {
-      const response = await homeImageApi.updateHomeImage(homeImageId, homeImageToUpdate);
+      const response = await siteImageApi.updateSiteImage(siteImageId, siteImageToUpdate);
       return response;
     } catch (error) {
       return thunkAPI.rejectWithValue(error.response?.data?.message || "עדכון התמונה נכשל");
@@ -35,94 +35,94 @@ export const updateHomeImage = createAsyncThunk(
   }
 );
 
-export const deleteHomeImage = createAsyncThunk(
-  "homeImages/deleteHomeImage",
-  async (homeImageId, thunkAPI) => {
+export const deleteSiteImage = createAsyncThunk(
+  "siteImages/deleteSiteImage",
+  async (siteImageId, thunkAPI) => {
     try {
-      await homeImageApi.deleteHomeImage(homeImageId);
-      return homeImageId;
+      await siteImageApi.deleteSiteImage(siteImageId);
+      return siteImageId;
     } catch (error) {
       return thunkAPI.rejectWithValue(error.response?.data?.message || "מחיקת התמונה נכשלה");
     }
   }
 );
 
-export const homeImagesSlice = createSlice({
-  name: "homeImages",
+export const siteImagesSlice = createSlice({
+  name: "siteImages",
   initialState: {
-    homeImagesList: [],
+    siteImagesList: [],
     listStatus: "idle",
     isLoading: false,
     error: null,
   },
   reducers: {
     // ניקוי השגיאה הגלובלית - מוטציה שנכשלה משאירה שגיאה שאף שליפה לא תנקה
-    clearHomeImagesError: (state) => {
+    clearSiteImagesError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(getHomeImages.pending, (state) => {
+      .addCase(getSiteImages.pending, (state) => {
         state.isLoading = true;
         state.listStatus = "loading";
         state.error = null;
       })
-      .addCase(getHomeImages.fulfilled, (state, action) => {
+      .addCase(getSiteImages.fulfilled, (state, action) => {
         state.isLoading = false;
         state.listStatus = "succeeded";
-        state.homeImagesList = action.payload;
+        state.siteImagesList = action.payload;
       })
-      .addCase(getHomeImages.rejected, (state, action) => {
+      .addCase(getSiteImages.rejected, (state, action) => {
         state.isLoading = false;
         state.listStatus = "failed";
         state.error = action.payload;
       })
 
-      .addCase(addHomeImage.pending, (state) => {
+      .addCase(addSiteImage.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(addHomeImage.fulfilled, (state, action) => {
+      .addCase(addSiteImage.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.homeImagesList.push(action.payload);
+        state.siteImagesList.push(action.payload);
       })
-      .addCase(addHomeImage.rejected, (state, action) => {
+      .addCase(addSiteImage.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
 
-      .addCase(updateHomeImage.pending, (state) => {
+      .addCase(updateSiteImage.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(updateHomeImage.fulfilled, (state, action) => {
+      .addCase(updateSiteImage.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.homeImagesList.findIndex((img) => img._id === action.payload._id);
+        const index = state.siteImagesList.findIndex((img) => img._id === action.payload._id);
         if (index !== -1) {
-          state.homeImagesList[index] = action.payload;
+          state.siteImagesList[index] = action.payload;
         }
       })
-      .addCase(updateHomeImage.rejected, (state, action) => {
+      .addCase(updateSiteImage.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
 
-      .addCase(deleteHomeImage.pending, (state) => {
+      .addCase(deleteSiteImage.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(deleteHomeImage.fulfilled, (state, action) => {
+      .addCase(deleteSiteImage.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.homeImagesList = state.homeImagesList.filter((img) => img._id !== action.payload);
+        state.siteImagesList = state.siteImagesList.filter((img) => img._id !== action.payload);
       })
-      .addCase(deleteHomeImage.rejected, (state, action) => {
+      .addCase(deleteSiteImage.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       });
   },
 });
 
-export const { clearHomeImagesError } = homeImagesSlice.actions;
+export const { clearSiteImagesError } = siteImagesSlice.actions;
 
-export default homeImagesSlice.reducer;
+export default siteImagesSlice.reducer;

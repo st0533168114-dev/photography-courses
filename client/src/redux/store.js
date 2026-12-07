@@ -3,14 +3,14 @@ import authReducer from "./slices/authSlice";
 import coursesReducer from "./slices/coursesSlice";
 import categoriesReducer from "./slices/categoriesSlice";
 import shoppingCartReducer from "./slices/shoppingCartSlice";
-import homeImagesReducer from "./slices/homeImagesSlice";
+import siteImagesReducer from "./slices/siteImagesSlice";
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     courses: coursesReducer,
     categories: categoriesReducer,
     shoppingCart: shoppingCartReducer,
-    homeImages: homeImagesReducer,
+    siteImages: siteImagesReducer,
   },
 });
 export default store; 

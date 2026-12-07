@@ -1,10 +1,10 @@
-import homeImages, { HOME_IMAGE_SECTIONS } from "../models/homeImage.js";
+import siteImages, { SITE_IMAGE_SECTIONS } from "../models/siteImage.js";
 import { isCloudinaryUrl } from "../services/media.service.js";
 
-const HomeImagesController = {
+const SiteImagesController = {
   get: async (req, res) => {
     try {
-      const imagesList = await homeImages.find({}).sort({ order: 1, createdAt: 1 });
+      const imagesList = await siteImages.find({}).sort({ order: 1, createdAt: 1 });
       res.status(200).json(imagesList);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -16,13 +16,13 @@ const HomeImagesController = {
     if (!isCloudinaryUrl(imageUrl)) {
       return res.status(400).json({ message: "התמונה חייבת להיות מועלית דרך האתר" });
     }
-    if (!HOME_IMAGE_SECTIONS.includes(section)) {
+    if (!SITE_IMAGE_SECTIONS.includes(section)) {
       return res.status(400).json({ message: "המקום שנבחר אינו תקין" });
     }
     try {
       // תמונה חדשה נכנסת בסוף, כדי לא לשנות את הסדר שהמנהלת קבעה
-      const last = await homeImages.findOne({ section }).sort({ order: -1 });
-      const newImage = new homeImages({
+      const last = await siteImages.findOne({ section }).sort({ order: -1 });
+      const newImage = new siteImages({
         imageUrl,
         section,
         photographerName,
@@ -46,7 +46,7 @@ const HomeImagesController = {
       return res.status(400).json({ message: "הסדר אינו תקין" });
     }
     try {
-      const updatedImage = await homeImages.findByIdAndUpdate(
+      const updatedImage = await siteImages.findByIdAndUpdate(
         id,
         { photographerName, order },
         { returnDocument: "after", runValidators: true }
@@ -63,7 +63,7 @@ const HomeImagesController = {
   delete: async (req, res) => {
     const { id } = req.params;
     try {
-      const deletedImage = await homeImages.findByIdAndDelete(id);
+      const deletedImage = await siteImages.findByIdAndDelete(id);
       if (!deletedImage) {
         return res.status(404).json({ message: "התמונה לא נמצאה" });
       }
@@ -74,4 +74,4 @@ const HomeImagesController = {
   },
 };
 
-export default HomeImagesController;
+export default SiteImagesController;

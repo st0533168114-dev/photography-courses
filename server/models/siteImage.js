@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 
-export const HOME_IMAGE_SECTIONS = ["hero", "gallery"];
+export const SITE_IMAGE_SECTIONS = ["hero", "gallery"];
 
-const HomeImageSchema = new mongoose.Schema(
+const SiteImageSchema = new mongoose.Schema(
   {
     imageUrl: {
       type: String,
@@ -10,7 +10,7 @@ const HomeImageSchema = new mongoose.Schema(
     },
     section: {
       type: String,
-      enum: HOME_IMAGE_SECTIONS,
+      enum: SITE_IMAGE_SECTIONS,
       required: true,
     },
     // מוצג בגלריה בלבד
@@ -27,4 +27,4 @@ const HomeImageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("homeImages", HomeImageSchema);
+export default mongoose.model("siteImages", SiteImageSchema);

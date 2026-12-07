@@ -1,23 +1,23 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getHomeImages } from "../redux/slices/homeImagesSlice";
+import { getSiteImages } from "../redux/slices/siteImagesSlice";
 import styles from "../css/components/WellcomeSection.module.css";
 
 export default function WellcomeSection() {
   const dispatch = useDispatch();
-  const homeImagesList = useSelector((state) => state.homeImages.homeImagesList || []);
-  const homeImagesListStatus = useSelector((state) => state.homeImages.listStatus);
+  const siteImagesList = useSelector((state) => state.siteImages.siteImagesList || []);
+  const siteImagesListStatus = useSelector((state) => state.siteImages.listStatus);
   const [currentImage, setCurrentImage] = useState(0);
 
-  const heroImages = homeImagesList
+  const heroImages = siteImagesList
     .filter((img) => img.section === "hero")
     .sort((a, b) => a.order - b.order);
 
   useEffect(() => {
-    if (homeImagesListStatus === "idle") {
-      dispatch(getHomeImages());
+    if (siteImagesListStatus === "idle") {
+      dispatch(getSiteImages());
     }
-  }, [dispatch, homeImagesListStatus]);
+  }, [dispatch, siteImagesListStatus]);
 
   useEffect(() => {
     if (heroImages.length < 2) {
