@@ -44,7 +44,7 @@ export default function CreateOrderPage() {
       <>
         <Header />
         <main className={styles.main}>
-          <h2>מעבד את ההזמנה...</h2>
+          <h2>מעבד את הרכישה...</h2>
           <p>אנא המתן.</p>
         </main>
         <Footer />
@@ -60,7 +60,7 @@ export default function CreateOrderPage() {
       orderIdRef.current = response.order._id;
       return response.payments.providerOrderId;
     } catch (err) {
-      setError(err.response?.data?.message || "יצירת ההזמנה נכשלה, נסה שוב");
+      setError(err.response?.data?.message || "יצירת הרכישה נכשלה, נסה שוב");
       throw err;
     }
   };
@@ -103,7 +103,7 @@ export default function CreateOrderPage() {
         <p>{user?.email}</p>
 
         {isCartLoading ? (
-          <p>טוען את פרטי ההזמנה...</p>
+          <p>טוען את פרטי הרכישה...</p>
         ) : loadError ? (
           <p>שגיאה: {loadError}</p>
         ) : courseList.length === 0 ? (

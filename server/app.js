@@ -18,7 +18,8 @@ const app = express();
 const PORT = process.env.PORT || 1234;
 const MONGO_URI = process.env.MONGO_URI;
 
-app.use(cors());
+// בלי exposedHeaders הדפדפן לא מאפשר לקוד בלקוח לקרוא את הכותרת עם הטוקן המחודש
+app.use(cors({ exposedHeaders: ["X-Token"] }));
 app.use(express.json());
 
 // כישלון בחיבור לא מפיל את השרת - הבקשות ייכשלו בנפרד עם 500

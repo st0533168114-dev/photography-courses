@@ -26,6 +26,7 @@ import AdminFaqPage from "./pages/admin/AdminFaqPage";
 import AdminFaqFormPage from "./pages/admin/AdminFaqFormPage";
 import AdminContactMessagesPage from "./pages/admin/AdminContactMessagesPage";
 import AdminRoute from "./components/AdminRoute";
+import SessionExpiryListener from "./components/SessionExpiryListener";
 import CreateOrderPage from "./pages/CreateOrderPage";
 import PaymentConfirmationPage from "./pages/PaymentConfirmationPage";
 
@@ -35,6 +36,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { checkAuth } from "./redux/slices/authSlice";
 import CourseDetailsPage from "./pages/CourseDetailsPage";
 import CoursePlayerPage from "./pages/CoursePlayerPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import styles from "./css/App.module.css";
 
 
 
@@ -50,10 +53,7 @@ function App() {
   // חוסם את רינדור הראוטים עד לסיום הבדיקה, אחרת משתמש מחובר היה נשלח רגע למסך התחברות
   if (isCheckingAuth) {
     return (
-      <div
-        className="loading-container"
-        style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}
-      >
+      <div className={styles.loadingContainer}>
         <h3>טוען נתונים, אנא המתן...</h3>
       </div>
     );
@@ -61,10 +61,11 @@ function App() {
   return (
     <>
       <BrowserRouter>
+        <SessionExpiryListener />
         <Routes>
           <Route path="/" element={<HomePage />}></Route>
           <Route path="/about" element={<AboutPage />}></Route>
-          <Route path="/ShoppingCartPage" element={<ShoppingCartPage />}></Route>
+          <Route path="/cart" element={<ShoppingCartPage />}></Route>
 
           <Route path="/createOrder" element={<CreateOrderPage />}></Route>
           <Route path="/paymentConfirmation" element={<PaymentConfirmationPage />}></Route>
@@ -112,6 +113,8 @@ function App() {
 
                 <Route path='contactMessages/list' element={<AdminContactMessagesPage />}></Route>
           </Route>
+
+          <Route path="*" element={<NotFoundPage />}></Route>
         </Routes>
       </BrowserRouter>
     </>

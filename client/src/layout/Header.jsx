@@ -23,7 +23,6 @@ export default function Header() {
         <NavLink to="/categories" className={navLinkClassName}>קורסים</NavLink>
         <NavLink to="/contactUs" className={navLinkClassName}>צור קשר</NavLink>
       </nav>
-      {/* למנהל לא מוצגים סל קניות ו"הקורסים שלי" - הוא אינו רוכש קורסים במערכת */}
       <div className={styles.actions}>
         {isLoggedIn ? (
           <>
@@ -33,7 +32,7 @@ export default function Header() {
               <>
                 <NavLink to="/myCourses" className={navLinkClassName}>הקורסים שלי</NavLink>
                 <NavLink
-                  to="/ShoppingCartPage"
+                  to="/cart"
                   className={navLinkClassName}
                   title="סל קניות"
                   aria-label="סל קניות"

@@ -1,16 +1,19 @@
 import mongoose from "mongoose";
 import users from "../models/user.js";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { syncPendingPayments } from "../services/payment.service.js";
-const secretKey = process.env.JWT_SECRET;
+import { signToken } from "../services/token.service.js";
 // כשהמשתמש לא קיים משווים מול hash מדומה, כדי שזמן התגובה יהיה זהה לזה של סיסמה שגויה
-// ותוקף לא יוכל להסיק מכך אילו שמות משתמש קיימים
+// ותוקף לא יוכל להסיק מכך אילו כתובות מייל קיימות
 const DUMMY_HASH = "$2b$10$cvyu/pR27Zu4Y0L1H4Dp/u8KNKlHjvgKH9uJVk6vh9zQqMA6NEEkG";
 
 const SALT_ROUNDS = 10;
-const SELF_EDITABLE = ["firstName", "lastName", "email", "userName", "phoneNumber", "password"];
+const SELF_EDITABLE = ["firstName", "lastName", "email", "phoneNumber", "password"];
+const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_ERROR = "הסיסמה חייבת להכיל לפחות 8 תווים";
 const hashPassword = (password) => bcrypt.hash(password, SALT_ROUNDS);
+const isValidPassword = (password) => typeof password === "string" && password.length >= MIN_PASSWORD_LENGTH;
+const getValidationMessage = (error) => Object.values(error.errors)[0].message;
 
 const UsersController = {
   get: async (req, res) => {
@@ -59,35 +62,31 @@ const UsersController = {
   },
 
   post: async (req, res) => {
-    const { firstName, lastName, email, userName, password, phoneNumber } = req.body;
+    const { firstName, lastName, email, password, phoneNumber } = req.body;
 
-    if (!firstName || !lastName || !email || !userName || !password || !phoneNumber) {
+    if (!firstName || !lastName || !email || !password || !phoneNumber) {
       return res.status(400).json({ message: "יש למלא את כל שדות החובה" });
+    }
+    // האורך נבדק לפני ההצפנה, כי על ה-hash כבר אי אפשר לבדוק אותו
+    if (!isValidPassword(password)) {
+      return res.status(400).json({ message: PASSWORD_ERROR });
     }
 
     try {
-      const existingUser = await users.findOne({ $or: [{ email }, { userName }] });
+      const existingUser = await users.findOne({ email });
       if (existingUser) {
-        return res.status(400).json({ message: "האימייל או שם המשתמש כבר קיימים במערכת" });
+        return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
       }
 
       const newUser = new users({
         firstName,
         lastName,
         email,
-        userName,
         password: await hashPassword(password),
         phoneNumber,
       });
       await newUser.save();
-      const token = jwt.sign(
-        {
-          userId: newUser._id,
-          role: newUser.role,
-        },
-        secretKey,
-        { expiresIn: "2h" }
-      );
+      const token = signToken(newUser);
 
       res.status(201).json({
         token,
@@ -96,7 +95,6 @@ const UsersController = {
           firstName: newUser.firstName,
           lastName: newUser.lastName,
           email: newUser.email,
-          userName: newUser.userName,
           phoneNumber: newUser.phoneNumber,
           courseIds: newUser.courseIds,
           role: newUser.role,
@@ -104,10 +102,16 @@ const UsersController = {
         },
       });
     } catch (error) {
+      if (error.code === 11000) {
+        return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
+      }
+      if (error.name === "ValidationError") {
+        return res.status(400).json({ message: getValidationMessage(error) });
+      }
       res.status(500).json({ error: error.message });
     }
   },
-  
+
   put: async (req, res) => {
     const { id } = req.params;
     const user =
@@ -118,7 +122,10 @@ const UsersController = {
       if (req.user.userId !== id && req.user.role !== "admin") {
         return res.status(403).json({ message: "אין הרשאה לבצע פעולה זו" });
       }
-      if (user.password) {
+      if (user.password !== undefined) {
+        if (!isValidPassword(user.password)) {
+          return res.status(400).json({ message: PASSWORD_ERROR });
+        }
         user.password = await hashPassword(user.password);
       }
       const updatedUser = await users
@@ -135,42 +142,35 @@ const UsersController = {
       res.status(200).json(updatedUser);
     } catch (error) {
       if (error.code === 11000) {
-        const message = error.keyPattern?.email
-          ? "האימייל כבר קיים במערכת"
-          : "שם המשתמש כבר קיים במערכת";
-        return res.status(400).json({ message });
+        return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
+      }
+      if (error.name === "ValidationError") {
+        return res.status(400).json({ message: getValidationMessage(error) });
       }
       res.status(500).json({ error: error.message });
     }
   },
   login: async (req, res) => {
-    const { userName, password } = req.body ?? {};
+    const { email, password } = req.body ?? {};
 
     // בדיקת סוג ולא רק קיום: אובייקט כמו { "$ne": null } היה עובר לשאילתה של Mongo כאופרטור
-    if (typeof userName !== "string" || typeof password !== "string" || !userName || !password) {
-      return res.status(400).json({ message: "יש להזין שם משתמש וסיסמה" });
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
+      return res.status(400).json({ message: "יש להזין מייל וסיסמה" });
     }
 
     try {
-      const user = await users.findOne({ userName });
+      const user = await users.findOne({ email: email.trim().toLowerCase() });
       const isValidPassword = user
         ? await bcrypt.compare(password, user.password)
         : await bcrypt.compare(password, DUMMY_HASH);
 
       if (!user || !isValidPassword) {
-        return res.status(401).json({ message: "שם משתמש או סיסמה שגויים" });
+        return res.status(401).json({ message: "מייל או סיסמה שגויים" });
       }
       if (user.status === "inactive") {
         return res.status(403).json({ message: "החשבון אינו פעיל. יש לפנות למנהל המערכת" });
       }
-      const token = jwt.sign(
-        {
-          userId: user._id,
-          role: user.role,
-        },
-        secretKey,
-        { expiresIn: "2h" }
-      );
+      const token = signToken(user);
       res.json({
         token,
         user: {
@@ -178,7 +178,6 @@ const UsersController = {
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
-          userName: user.userName,
           phoneNumber: user.phoneNumber,
           courseIds: user.courseIds,
           role: user.role,

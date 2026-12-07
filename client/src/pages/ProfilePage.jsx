@@ -5,13 +5,13 @@ import Header from "../layout/Header";
 import Footer from "../layout/Footer";
 import { updateUser } from "../api/userApi";
 import { getUserOrders } from "../api/orderApi";
+import { validateUser } from "../constants/userValidation";
 import { updateUserDetails } from "../redux/slices/authSlice";
 import styles from "../css/pages/ProfilePage.module.css";
 
 const EMPTY_FORM = {
   firstName: "",
   lastName: "",
-  userName: "",
   email: "",
   phoneNumber: "",
 };
@@ -27,6 +27,7 @@ export default function ProfilePage() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     const loadOrders = async () => {
@@ -51,11 +52,11 @@ export default function ProfilePage() {
     setFormData({
       firstName: user.firstName || "",
       lastName: user.lastName || "",
-      userName: user.userName || "",
       email: user.email || "",
       phoneNumber: user.phoneNumber || "",
     });
     setSaveError(null);
+    setFieldErrors({});
     setIsEditing(true);
   };
 
@@ -66,6 +67,11 @@ export default function ProfilePage() {
 
   const handleSave = async (event) => {
     event.preventDefault();
+    const errors = validateUser(formData);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     setIsSaving(true);
     try {
       const updatedUser = await updateUser(user._id, formData);
@@ -128,7 +134,7 @@ export default function ProfilePage() {
 
         <div className={styles.card}>
           {isEditing ? (
-            <form className={styles.form} onSubmit={handleSave}>
+            <form className={styles.form} onSubmit={handleSave} noValidate>
               {saveError && <p className={styles.error}>{saveError}</p>}
 
               <label className={styles.field}>
@@ -141,6 +147,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
+                {fieldErrors.firstName && <p className={styles.fieldError}>{fieldErrors.firstName}</p>}
               </label>
 
               <label className={styles.field}>
@@ -153,18 +160,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
-              </label>
-
-              <label className={styles.field}>
-                <span className={styles.label}>שם משתמש</span>
-                <input
-                  className={styles.input}
-                  type="text"
-                  name="userName"
-                  value={formData.userName}
-                  onChange={handleFieldChange}
-                  required
-                />
+                {fieldErrors.lastName && <p className={styles.fieldError}>{fieldErrors.lastName}</p>}
               </label>
 
               <label className={styles.field}>
@@ -177,6 +173,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
+                {fieldErrors.email && <p className={styles.fieldError}>{fieldErrors.email}</p>}
               </label>
 
               <label className={styles.field}>
@@ -189,6 +186,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
+                {fieldErrors.phoneNumber && <p className={styles.fieldError}>{fieldErrors.phoneNumber}</p>}
               </label>
 
               <div className={styles.actions}>
@@ -212,9 +210,6 @@ export default function ProfilePage() {
                 <span className={styles.value}>
                   {user.firstName} {user.lastName}
                 </span>
-
-                <span className={styles.label}>שם משתמש</span>
-                <span className={styles.value}>{user.userName}</span>
 
                 <span className={styles.label}>אימייל</span>
                 <span className={styles.value}>{user.email}</span>

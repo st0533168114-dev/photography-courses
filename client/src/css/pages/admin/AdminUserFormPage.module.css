@@ -123,3 +123,9 @@
   background-color: var(--color-border);
   border-color: var(--color-text-muted);
 }
+
+.fieldError {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}

@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { Link, useParams } from "react-router-dom";
 import Header from "../layout/Header";
 import Footer from "../layout/Footer";
 import { getCourseLessons } from "../api/coursesApi";
-import { logoutUser } from "../redux/slices/authSlice";
 import styles from "../css/pages/CoursePlayerPage.module.css";
 
 export default function CoursePlayerPage() {
   const { courseId } = useParams();
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
   const [course, setCourse] = useState(null);
   const [selectedLessonId, setSelectedLessonId] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -27,17 +23,7 @@ export default function CoursePlayerPage() {
         setCourse(data);
         setSelectedLessonId(data.lessons[0]?._id);
       } catch (err) {
-        const message = err.response?.data?.message;
-        if (err.response?.status === 401) {
-          // כשה-token פג, המשתמש עדיין מסומן כמחובר. בלי ניתוק, עמוד ההתחברות יחזיר אותו לכאן שוב ושוב
-          dispatch(logoutUser());
-          navigate("/login", {
-            replace: true,
-            state: { from: `/course/${courseId}/watch`, message },
-          });
-          return;
-        }
-        setError(message || "נכשלה טעינת הקורס");
+        setError(err.response?.data?.message || "נכשלה טעינת הקורס");
         // במקרה שהמשתמש לא רשום לקורס, הקישור לעמוד הקורס מוצג רק אם השרת אישר שאפשר לקנות אותו
         setCanPurchase(Boolean(err.response?.data?.canPurchase));
       } finally {
@@ -46,7 +32,7 @@ export default function CoursePlayerPage() {
     };
 
     fetchLessons();
-  }, [courseId, dispatch, navigate]);
+  }, [courseId]);
 
   const lessons = course?.lessons || [];
   const selectedLesson = lessons.find((lesson) => lesson._id === selectedLessonId);

@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
 
   const stats = [
     { key: "users", label: "מספר משתמשים", value: usersCount, loading: isLoading },
-    { key: "orders", label: "סך הזמנות", value: ordersCount, loading: isLoading },
+    { key: "orders", label: "סך רכישות", value: ordersCount, loading: isLoading },
     { key: "courses", label: "קורסים פעילים", value: activeCoursesCount, loading: coursesLoading },
     { key: "inquiries", label: "פניות חדשות", value: newContactMessagesCount, loading: isLoading },
   ];

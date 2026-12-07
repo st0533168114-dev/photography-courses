@@ -23,7 +23,7 @@ export default function PaymentConfirmationPage() {
 
           <div className={styles.details}>
             <p>
-              מספר הזמנה: <span className={styles.orderId}>{order._id}</span>
+              מספר רכישה: <span className={styles.orderId}>{order._id}</span>
             </p>
             <p>תאריך: {new Date(order.orderDate).toLocaleDateString("he-IL")}</p>
           </div>

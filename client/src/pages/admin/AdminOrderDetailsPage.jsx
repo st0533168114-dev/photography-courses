@@ -21,7 +21,7 @@ export default function AdminOrderDetailsPage() {
         setOrder(orderData);
         setLoadError(null);
       } catch (err) {
-        setLoadError(err.response?.data?.message || "שגיאה בטעינת ההזמנה");
+        setLoadError(err.response?.data?.message || "שגיאה בטעינת הרכישה");
       } finally {
         setIsLoading(false);
       }
@@ -38,7 +38,7 @@ export default function AdminOrderDetailsPage() {
   }
 
   if (!order) {
-    return <div className={styles.error}>ההזמנה לא נמצאה</div>;
+    return <div className={styles.error}>הרכישה לא נמצאה</div>;
   }
 
   const isCompleted = order.status === "completed";
@@ -73,14 +73,14 @@ export default function AdminOrderDetailsPage() {
 
   return (
     <div className={styles.container}>
-      <AdminPageHeader title={`הזמנה #${order._id.slice(-6)}`} />
+      <AdminPageHeader title={`רכישה #${order._id.slice(-6)}`} />
 
       <div className={styles.card}>
         <div className={styles.detailsGrid}>
-          <span className={styles.label}>מס' הזמנה</span>
+          <span className={styles.label}>מס' רכישה</span>
           <span className={styles.value}>{order._id}</span>
 
-          <span className={styles.label}>תאריך הזמנה</span>
+          <span className={styles.label}>תאריך רכישה</span>
           <span className={styles.value}>{new Date(order.orderDate).toLocaleString("he-IL")}</span>
 
           <span className={styles.label}>סכום כולל</span>
@@ -110,19 +110,19 @@ export default function AdminOrderDetailsPage() {
             <span className={styles.value}>{customer.email}</span>
           </div>
         ) : (
-          <p className={styles.note}>המשתמש נמחק לצמיתות — ההזמנה נשארה במערכת ללא משתמש משויך.</p>
+          <p className={styles.note}>המשתמש נמחק לצמיתות — הרכישה נשארה במערכת ללא משתמש משויך.</p>
         )}
       </div>
 
       <div className={styles.card}>
-        <h3 className={styles.sectionTitle}>הקורסים בהזמנה</h3>
+        <h3 className={styles.sectionTitle}>הקורסים ברכישה</h3>
         <p className={styles.note}>המחיר המוצג הוא המחיר ששולם בעת הרכישה, ולא בהכרח המחיר הנוכחי בקטלוג.</p>
         <DataTable
           columns={courseColumns}
           rows={orderCourses}
           loading={false}
           error={null}
-          emptyMessage="אין קורסים בהזמנה"
+          emptyMessage="אין קורסים ברכישה"
         />
       </div>
 
@@ -133,7 +133,7 @@ export default function AdminOrderDetailsPage() {
           rows={order.paymentsList || []}
           loading={false}
           error={null}
-          emptyMessage="אין תשלומים להזמנה"
+          emptyMessage="אין תשלומים לרכישה"
         />
       </div>
     </div>
