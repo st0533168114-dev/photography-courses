@@ -9,16 +9,20 @@ export default function CategoryGrid(props) {
   const { showAllCourses = true } = props;
   const dispatch = useDispatch();
   const categoriesList = useSelector((state) => state.categories.categoriesList);
+  const categoriesListStatus = useSelector((state) => state.categories.listStatus);
   const isLoading = useSelector((state) => state.categories.isLoading);
   const error = useSelector((state) => state.categories.error);
 
   useEffect(() => {
     // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
     dispatch(clearCategoriesError());
-    if (categoriesList.length === 0) {
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (categoriesListStatus === "idle") {
       dispatch(getCategories());
     }
-  }, [dispatch]);
+  }, [dispatch, categoriesListStatus]);
 
   if (isLoading) {
     return <p className={styles.status}>טוען קטגוריות ממסד הנתונים...</p>;

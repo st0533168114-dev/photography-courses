@@ -10,16 +10,20 @@ export default function MyCoursesPage() {
   const dispatch = useDispatch();
   const { user, isLoggedIn } = useSelector((state) => state.auth);
   const coursesList = useSelector((state) => state.courses.coursesList || []);
+  const coursesListStatus = useSelector((state) => state.courses.listStatus);
   const isLoading = useSelector((state) => state.courses.isLoading);
   const error = useSelector((state) => state.courses.error);
 
   useEffect(() => {
     // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
     dispatch(clearCoursesError());
-    if (coursesList.length === 0) {
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (coursesListStatus === "idle") {
       dispatch(getCourses());
     }
-  }, [dispatch]);
+  }, [dispatch, coursesListStatus]);
 
   // המרה למחרוזת בשני הצדדים כי מזהי Mongo מגיעים לעיתים כאובייקט ולעיתים כמחרוזת
   const purchasedCourseIds = (user?.courseIds || []).map((id) => String(id));

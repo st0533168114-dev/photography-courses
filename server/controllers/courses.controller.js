@@ -30,10 +30,23 @@ const getLessonsError = (lessons) => {
   return null;
 };
 
+// התפקיד נקרא מהמסד כי ה-token לא מתעדכן כשהתפקיד או הסטטוס משתנים
+const isAdminRequest = async (req) => {
+  if (!req.user) {
+    return false;
+  }
+  const user = await users.findById(req.user.userId).select("status role");
+  return user?.status === "active" && user.role === "admin";
+};
+
+// טיוטה מעולם לא נמכרה, ולכן רק היא מוסתרת. קורס בארכיון נשאר גלוי כי מי שקנה אותו עדיין צופה בו
+const visibleToPublic = { status: { $ne: "draft" } };
+
 const CoursesController = {
   get: async (req, res) => {
     try {
-      const coursesList = await courses.find({});
+      const filter = (await isAdminRequest(req)) ? {} : visibleToPublic;
+      const coursesList = await courses.find(filter);
       res.status(200).json(coursesList);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -42,7 +55,8 @@ const CoursesController = {
   getById: async (req, res) => {
     const id = req.params.id;
     try {
-      const course = await courses.findById(id);
+      const filter = (await isAdminRequest(req)) ? {} : visibleToPublic;
+      const course = await courses.findOne({ _id: id, ...filter });
       if (!course) {
         return res.status(404).json({ message: "הקורס לא נמצא" });
       }
@@ -216,15 +230,6 @@ const CoursesController = {
 
       await courses.findByIdAndDelete(id);
       res.status(200).json(course);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  },
-  getByCategoryId: async (req, res) => {
-    const id = req.params.id;
-    try {
-      const coursesList = await courses.find({ categoryId: id });
-      res.status(200).json(coursesList);
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

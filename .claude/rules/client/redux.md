@@ -38,6 +38,8 @@ export const updateCourse = createAsyncThunk(
   - `pending` → `isLoading = true`, `error = null`
   - `fulfilled` → `isLoading = false` + update the data
   - `rejected` → `isLoading = false`, `error = action.payload`
+- A slice with a list that several pages read also has `listStatus: "idle"` in `initialState`. Only the list-fetch thunk sets it: `pending` → `"loading"`, `fulfilled` → `"succeeded"`, `rejected` → `"failed"`. Pages fetch when it is `"idle"` (see "Reading Redux state" in `client/CLAUDE.md`).
+- A list whose content depends on who is logged in (`courses`: an admin also gets drafts) resets `listStatus` to `"idle"` on `loginUser.fulfilled` and `logoutUser`, so open pages refetch.
 - Update the list in place after a mutation, never refetch: add → `push`, update → `findIndex` and replace, delete → `filter` by id.
 - A slice whose list is shown on an admin page has a `clearXxxError` reducer (see "Reading Redux state").
 - Exports: thunks as named exports, `export const { ... } = xSlice.actions;`, and `export default xSlice.reducer;`.
