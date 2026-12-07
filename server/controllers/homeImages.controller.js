@@ -3,13 +3,8 @@ import { isCloudinaryUrl } from "../services/media.service.js";
 
 const HomeImagesController = {
   get: async (req, res) => {
-    const { section } = req.query;
-    if (section !== undefined && !HOME_IMAGE_SECTIONS.includes(section)) {
-      return res.status(400).json({ message: "המקום שנבחר אינו תקין" });
-    }
     try {
-      const filter = section ? { section } : {};
-      const imagesList = await homeImages.find(filter).sort({ order: 1, createdAt: 1 });
+      const imagesList = await homeImages.find({}).sort({ order: 1, createdAt: 1 });
       res.status(200).json(imagesList);
     } catch (error) {
       res.status(500).json({ error: error.message });
