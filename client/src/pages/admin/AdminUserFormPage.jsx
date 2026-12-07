@@ -168,7 +168,7 @@ export default function AdminUserFormPage() {
               disabled={isSelf}
               title={isSelf ? "לא ניתן לשנות את התפקיד של החשבון שלך" : undefined}
             >
-              <option value="user">לקוח</option>
+              <option value="user">משתמש</option>
               <option value="admin">מנהל</option>
             </select>
           </div>
