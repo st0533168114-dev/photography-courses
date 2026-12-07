@@ -10,7 +10,11 @@ const DUMMY_HASH = "$2b$10$cvyu/pR27Zu4Y0L1H4Dp/u8KNKlHjvgKH9uJVk6vh9zQqMA6NEEkG
 
 const SALT_ROUNDS = 10;
 const SELF_EDITABLE = ["firstName", "lastName", "email", "phoneNumber", "password"];
+const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_ERROR = "הסיסמה חייבת להכיל לפחות 8 תווים";
 const hashPassword = (password) => bcrypt.hash(password, SALT_ROUNDS);
+const isValidPassword = (password) => typeof password === "string" && password.length >= MIN_PASSWORD_LENGTH;
+const getValidationMessage = (error) => Object.values(error.errors)[0].message;
 
 const UsersController = {
   get: async (req, res) => {
@@ -64,6 +68,10 @@ const UsersController = {
     if (!firstName || !lastName || !email || !password || !phoneNumber) {
       return res.status(400).json({ message: "יש למלא את כל שדות החובה" });
     }
+    // האורך נבדק לפני ההצפנה, כי על ה-hash כבר אי אפשר לבדוק אותו
+    if (!isValidPassword(password)) {
+      return res.status(400).json({ message: PASSWORD_ERROR });
+    }
 
     try {
       const existingUser = await users.findOne({ email });
@@ -105,10 +113,13 @@ const UsersController = {
       if (error.code === 11000) {
         return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
       }
+      if (error.name === "ValidationError") {
+        return res.status(400).json({ message: getValidationMessage(error) });
+      }
       res.status(500).json({ error: error.message });
     }
   },
-  
+
   put: async (req, res) => {
     const { id } = req.params;
     const user =
@@ -119,7 +130,10 @@ const UsersController = {
       if (req.user.userId !== id && req.user.role !== "admin") {
         return res.status(403).json({ message: "אין הרשאה לבצע פעולה זו" });
       }
-      if (user.password) {
+      if (user.password !== undefined) {
+        if (!isValidPassword(user.password)) {
+          return res.status(400).json({ message: PASSWORD_ERROR });
+        }
         user.password = await hashPassword(user.password);
       }
       const updatedUser = await users
@@ -137,6 +151,9 @@ const UsersController = {
     } catch (error) {
       if (error.code === 11000) {
         return res.status(400).json({ message: "האימייל כבר קיים במערכת" });
+      }
+      if (error.name === "ValidationError") {
+        return res.status(400).json({ message: getValidationMessage(error) });
       }
       res.status(500).json({ error: error.message });
     }

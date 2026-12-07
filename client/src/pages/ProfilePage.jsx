@@ -5,6 +5,7 @@ import Header from "../layout/Header";
 import Footer from "../layout/Footer";
 import { updateUser } from "../api/userApi";
 import { getUserOrders } from "../api/orderApi";
+import { validateUser } from "../constants/userValidation";
 import { updateUserDetails } from "../redux/slices/authSlice";
 import styles from "../css/pages/ProfilePage.module.css";
 
@@ -26,6 +27,7 @@ export default function ProfilePage() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     const loadOrders = async () => {
@@ -54,6 +56,7 @@ export default function ProfilePage() {
       phoneNumber: user.phoneNumber || "",
     });
     setSaveError(null);
+    setFieldErrors({});
     setIsEditing(true);
   };
 
@@ -64,6 +67,11 @@ export default function ProfilePage() {
 
   const handleSave = async (event) => {
     event.preventDefault();
+    const errors = validateUser(formData);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     setIsSaving(true);
     try {
       const updatedUser = await updateUser(user._id, formData);
@@ -139,6 +147,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
+                {fieldErrors.firstName && <p className={styles.fieldError}>{fieldErrors.firstName}</p>}
               </label>
 
               <label className={styles.field}>
@@ -151,6 +160,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
+                {fieldErrors.lastName && <p className={styles.fieldError}>{fieldErrors.lastName}</p>}
               </label>
 
               <label className={styles.field}>
@@ -163,6 +173,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
+                {fieldErrors.email && <p className={styles.fieldError}>{fieldErrors.email}</p>}
               </label>
 
               <label className={styles.field}>
@@ -175,6 +186,7 @@ export default function ProfilePage() {
                   onChange={handleFieldChange}
                   required
                 />
+                {fieldErrors.phoneNumber && <p className={styles.fieldError}>{fieldErrors.phoneNumber}</p>}
               </label>
 
               <div className={styles.actions}>

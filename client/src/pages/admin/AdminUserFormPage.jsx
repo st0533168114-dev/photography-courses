@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import AdminPageHeader from "../../components/admin/AdminPageHeader";
 import { getUserById, updateUser } from "../../api/userApi";
+import { validateUser } from "../../constants/userValidation";
 import styles from "../../css/pages/admin/AdminUserFormPage.module.css";
 
 export default function AdminUserFormPage() {
@@ -21,6 +22,7 @@ export default function AdminUserFormPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [saveError, setSaveError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
 
   const isSelf = authUser?._id === userId;
@@ -60,6 +62,11 @@ export default function AdminUserFormPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errors = validateUser(formData);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     setIsSaving(true);
     setSaveError(null);
 
@@ -109,6 +116,7 @@ export default function AdminUserFormPage() {
               onChange={handleInputChange}
               required
             />
+            {fieldErrors.firstName && <p className={styles.fieldError}>{fieldErrors.firstName}</p>}
           </div>
 
           <div className={styles.field}>
@@ -121,6 +129,7 @@ export default function AdminUserFormPage() {
               onChange={handleInputChange}
               required
             />
+            {fieldErrors.lastName && <p className={styles.fieldError}>{fieldErrors.lastName}</p>}
           </div>
 
           <div className={styles.field}>
@@ -133,6 +142,7 @@ export default function AdminUserFormPage() {
               onChange={handleInputChange}
               required
             />
+            {fieldErrors.email && <p className={styles.fieldError}>{fieldErrors.email}</p>}
           </div>
 
           <div className={styles.field}>
@@ -145,6 +155,7 @@ export default function AdminUserFormPage() {
               onChange={handleInputChange}
               required
             />
+            {fieldErrors.phoneNumber && <p className={styles.fieldError}>{fieldErrors.phoneNumber}</p>}
           </div>
 
           <div className={styles.field}>

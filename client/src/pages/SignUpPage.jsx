@@ -4,6 +4,7 @@ import { registerUser } from "../redux/slices/authSlice";
 import { useNavigate } from "react-router-dom";
 import Header from "../layout/Header";
 import Footer from "../layout/Footer";
+import { validateUser } from "../constants/userValidation";
 import styles from "../css/pages/SignUpPage.module.css";
 
 export default function SignUpPage() {
@@ -17,6 +18,7 @@ export default function SignUpPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -39,10 +41,15 @@ export default function SignUpPage() {
   const handleRegister = async (e) => {
     e.preventDefault();
     setFormError(null);
+    const errors = validateUser(formData);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     const resultAction = await dispatch(registerUser(formData));
 
     if (registerUser.rejected.match(resultAction)) {
-      setFormError(resultAction.payload || "ההרשמה נכשלה. ייתכן ששם המשתמש או האימייל כבר קיימים במערכת");
+      setFormError(resultAction.payload || "ההרשמה נכשלה. ייתכן שהאימייל כבר קיים במערכת");
     }
   };
 
@@ -64,6 +71,7 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 required
               />
+              {fieldErrors.firstName && <p className={styles.fieldError}>{fieldErrors.firstName}</p>}
             </div>
             <div className={styles.field}>
               <input
@@ -75,6 +83,7 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 required
               />
+              {fieldErrors.lastName && <p className={styles.fieldError}>{fieldErrors.lastName}</p>}
             </div>
             <div className={styles.field}>
               <input
@@ -86,6 +95,7 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 required
               />
+              {fieldErrors.phoneNumber && <p className={styles.fieldError}>{fieldErrors.phoneNumber}</p>}
             </div>
             <div className={styles.field}>
               <input
@@ -97,6 +107,7 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 required
               />
+              {fieldErrors.email && <p className={styles.fieldError}>{fieldErrors.email}</p>}
             </div>
 
             <div className={styles.field}>
@@ -114,6 +125,7 @@ export default function SignUpPage() {
                   {showPassword ? "הסתר" : "הצג"}
                 </button>
               </div>
+              {fieldErrors.password && <p className={styles.fieldError}>{fieldErrors.password}</p>}
             </div>
 
             <button className={styles.submitButton} type="submit" disabled={isLoading}>

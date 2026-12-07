@@ -6,11 +6,13 @@ const { ObjectId } = mongoose.Schema.Types;
 const UserSchema = mongoose.Schema({
   firstName: {
     type: String,
-    required: true,
+    required: [true, "יש להזין שם פרטי"],
+    trim: true,
   },
   lastName: {
     type: String,
-    required: true,
+    required: [true, "יש להזין שם משפחה"],
+    trim: true,
   },
   // ייחודי כדי למנוע שני חשבונות על אותה כתובת
   email: {
@@ -19,6 +21,7 @@ const UserSchema = mongoose.Schema({
     unique: true,
     lowercase: true,
     trim: true,
+    match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "כתובת המייל אינה תקינה"],
   },
   password: {
     type: String,
@@ -27,6 +30,8 @@ const UserSchema = mongoose.Schema({
   phoneNumber: {
     type: String,
     required: true,
+    set: (value) => (typeof value === "string" ? value.replace(/[\s-]/g, "") : value),
+    match: [/^05\d{8}$/, "מספר הטלפון אינו תקין"],
   },
   // ברירת המחדל user כדי שהרשמה ציבורית לא תוכל ליצור מנהל
   role: {
