@@ -41,10 +41,10 @@ export default function AdminPaymentsPage() {
     { key: "transactionId", label: "מזהה עסקה", render: (value) => <span className={styles.mono}>{value || "—"}</span> },
     {
       key: "orderId",
-      label: "הזמנה",
+      label: "רכישה",
       render: (value) => (
-        <Link className={styles.orderLink} to={`/admin/orders/${value}`} title="מעבר לעמוד ההזמנה">
-          הזמנה #{value.slice(-6)}
+        <Link className={styles.orderLink} to={`/admin/orders/${value}`} title="מעבר לעמוד הרכישה">
+          רכישה #{value.slice(-6)}
         </Link>
       ),
     },
@@ -55,7 +55,7 @@ export default function AdminPaymentsPage() {
       <AdminPageHeader title="ניהול תשלומים" />
 
       <p className={styles.note}>
-        התשלומים נוצרים אוטומטית בעת ביצוע הזמנה — הרשימה היא לצפייה בלבד.
+        התשלומים נוצרים אוטומטית בעת ביצוע רכישה — הרשימה היא לצפייה בלבד.
       </p>
 
       {/* טבלה לקריאה בלבד - בלי onEdit/onDelete, ולכן DataTable לא יציג עמודת פעולות */}

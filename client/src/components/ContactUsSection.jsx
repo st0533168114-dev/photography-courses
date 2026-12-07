@@ -1,13 +1,32 @@
 import { useState, useEffect } from "react";
 import { addContactMessage } from "../api/contactMessageApi";
+import { EMAIL_PATTERN } from "../constants/userValidation";
 import styles from "../css/components/ContactUsSection.module.css";
 
 const EMPTY_FORM = { firstName: "", lastName: "", phone: "", email: "", message: "" };
+
+const validateContact = (formData) => {
+  const errors = {};
+  if (!formData.firstName.trim()) {
+    errors.firstName = "יש להזין שם פרטי";
+  }
+  if (!formData.lastName.trim()) {
+    errors.lastName = "יש להזין שם משפחה";
+  }
+  if (!formData.phone.trim()) {
+    errors.phone = "יש להזין מספר טלפון";
+  }
+  if (!EMAIL_PATTERN.test(formData.email.trim())) {
+    errors.email = "כתובת המייל אינה תקינה";
+  }
+  return errors;
+};
 
 export default function ContactUsSection() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSending, setIsSending] = useState(false);
   const [note, setNote] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (!note) return;
@@ -22,6 +41,11 @@ export default function ContactUsSection() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errors = validateContact(formData);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     try {
       setIsSending(true);
       await addContactMessage(formData);
@@ -41,11 +65,15 @@ export default function ContactUsSection() {
       <p className={styles.info}>מירלה כהן</p>
       <p className={styles.info}>052-763-1008</p>
       <p className={styles.info}>c0527631008@gmail.com</p>
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <input type="text" name="firstName" placeholder="שם פרטי" value={formData.firstName} onChange={handleChange} required />
+        {fieldErrors.firstName && <p className={styles.fieldError}>{fieldErrors.firstName}</p>}
         <input type="text" name="lastName" placeholder="שם משפחה" value={formData.lastName} onChange={handleChange} required />
+        {fieldErrors.lastName && <p className={styles.fieldError}>{fieldErrors.lastName}</p>}
         <input type="text" name="phone" placeholder="טלפון" value={formData.phone} onChange={handleChange} required />
+        {fieldErrors.phone && <p className={styles.fieldError}>{fieldErrors.phone}</p>}
         <input type="email" name="email" placeholder="אימייל" value={formData.email} onChange={handleChange} required />
+        {fieldErrors.email && <p className={styles.fieldError}>{fieldErrors.email}</p>}
 
         <textarea name="message" placeholder="הודעה" value={formData.message} onChange={handleChange}></textarea>
         <div className={styles.submitWrapper}>
