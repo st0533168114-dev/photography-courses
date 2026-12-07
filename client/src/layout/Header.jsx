@@ -32,7 +32,7 @@ export default function Header() {
               <>
                 <NavLink to="/myCourses" className={navLinkClassName}>הקורסים שלי</NavLink>
                 <NavLink
-                  to="/ShoppingCartPage"
+                  to="/cart"
                   className={navLinkClassName}
                   title="סל קניות"
                   aria-label="סל קניות"
