@@ -57,7 +57,7 @@ export default function AdminUserDetailsPage() {
         setUserOrders(ordersList);
         setOrdersError(null);
       } catch (err) {
-        setOrdersError(err.response?.data?.message || "שגיאה בטעינת ההזמנות");
+        setOrdersError(err.response?.data?.message || "שגיאה בטעינת הרכישות");
       } finally {
         setOrdersLoading(false);
       }
@@ -158,9 +158,9 @@ export default function AdminUserDetailsPage() {
   const orderColumns = [
     {
       key: "_id",
-      label: "מס' הזמנה",
+      label: "מס' רכישה",
       render: (value) => (
-        <Link className={styles.orderLink} to={`/admin/orders/${value}`} title="מעבר לעמוד ההזמנה">
+        <Link className={styles.orderLink} to={`/admin/orders/${value}`} title="מעבר לעמוד הרכישה">
           #{value.slice(-6)}
         </Link>
       ),
@@ -235,7 +235,7 @@ export default function AdminUserDetailsPage() {
             className={`${styles.tab} ${activeTab === "orders" ? styles.tabActive : ""}`}
             onClick={() => setActiveTab("orders")}
           >
-            הזמנות
+            רכישות
           </button>
           <button
             type="button"
@@ -255,7 +255,7 @@ export default function AdminUserDetailsPage() {
               rows={userOrders}
               loading={ordersLoading}
               error={ordersError}
-              emptyMessage="למשתמש אין הזמנות"
+              emptyMessage="למשתמש אין רכישות"
             />
           )}
 
@@ -286,7 +286,7 @@ export default function AdminUserDetailsPage() {
               </div>
 
               <p className={styles.grantNote}>
-                הענקת קורס נותנת גישה לצפייה בלבד — לא נוצרת הזמנה ולא תשלום, והקורס לא ייספר במכירות.
+                הענקת קורס נותנת גישה לצפייה בלבד — לא נוצרת רכישה ולא תשלום, והקורס לא ייספר במכירות.
               </p>
 
               <DataTable
@@ -304,7 +304,7 @@ export default function AdminUserDetailsPage() {
       <ConfirmDialog
         open={Boolean(courseToRemove)}
         title="הסרת גישה לקורס"
-        message="הסרת הקורס מבטלת למשתמש את הגישה לצפייה בו. הקורס עצמו נשאר בקטלוג, וההזמנה והתשלום, אם היו, נשארים במערכת. להסיר?"
+        message="הסרת הקורס מבטלת למשתמש את הגישה לצפייה בו. הקורס עצמו נשאר בקטלוג, והרכישה והתשלום, אם היו, נשארים במערכת. להסיר?"
         confirmLabel="הסר גישה"
         cancelLabel="ביטול"
         onConfirm={handleConfirmRemoveCourse}

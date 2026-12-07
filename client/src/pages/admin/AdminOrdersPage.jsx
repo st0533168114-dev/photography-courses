@@ -17,7 +17,7 @@ export default function AdminOrdersPage() {
         const ordersList = await getOrders();
         setOrders(ordersList);
       } catch (err) {
-        setLoadError(err.response?.data?.message || "שגיאה בטעינת ההזמנות");
+        setLoadError(err.response?.data?.message || "שגיאה בטעינת הרכישות");
       } finally {
         setIsLoading(false);
       }
@@ -28,16 +28,16 @@ export default function AdminOrdersPage() {
   const columns = [
     {
       key: "_id",
-      label: "מס' הזמנה",
+      label: "מס' רכישה",
       render: (value) => (
-        <Link className={styles.orderLink} to={`/admin/orders/${value}`} title="מעבר לעמוד ההזמנה">
+        <Link className={styles.orderLink} to={`/admin/orders/${value}`} title="מעבר לעמוד הרכישה">
           #{value.slice(-6)}
         </Link>
       ),
     },
     {
       key: "orderDate",
-      label: "תאריך הזמנה",
+      label: "תאריך רכישה",
       render: (value) => new Date(value).toLocaleDateString("he-IL"),
     },
     {
@@ -70,14 +70,14 @@ export default function AdminOrdersPage() {
 
   return (
     <div className={styles.container}>
-      <AdminPageHeader title="ניהול הזמנות" />
+      <AdminPageHeader title="ניהול רכישות" />
 
       <DataTable
         columns={columns}
         rows={orders}
         loading={isLoading}
         error={loadError}
-        emptyMessage="אין הזמנות"
+        emptyMessage="אין רכישות"
       />
     </div>
   );

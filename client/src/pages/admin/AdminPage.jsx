@@ -9,7 +9,7 @@ const adminSections = [
   { to: "/admin/categories/list", prefix: "/admin/categories", label: "ניהול קטגוריות" },
   { to: "/admin/courses/list", prefix: "/admin/courses", label: "ניהול קורסים" },
   { to: "/admin/users/list", prefix: "/admin/users", label: "ניהול משתמשים" },
-  { to: "/admin/orders/list", prefix: "/admin/orders", label: "ניהול הזמנות" },
+  { to: "/admin/orders/list", prefix: "/admin/orders", label: "ניהול רכישות" },
   { to: "/admin/payments/list", prefix: "/admin/payments", label: "ניהול תשלומים" },
   { to: "/admin/faq/list", prefix: "/admin/faq", label: "שאלות ותשובות" },
   { to: "/admin/contactMessages/list", prefix: "/admin/contactMessages", label: "פניות" },

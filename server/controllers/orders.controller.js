@@ -51,10 +51,10 @@ const OrdersController = {
         .populate("userId", "firstName lastName email")
         .populate("paymentsList");
       if (!order) {
-        return res.status(404).json({ message: "ההזמנה לא נמצאה" });
+        return res.status(404).json({ message: "הרכישה לא נמצאה" });
       }
       if (order.userId?._id.toString() !== userId && userRole !== "admin") {
-        return res.status(403).json({ message: "אין הרשאה לצפות בהזמנה זו" });
+        return res.status(403).json({ message: "אין הרשאה לצפות ברכישה זו" });
       }
       res.status(200).json(order);
     } catch (error) {
@@ -68,7 +68,7 @@ const OrdersController = {
       const userId = req.user.userId;
       const userCart = await shoppingCarts.findOne({ userId: userId });
       if (!userCart || userCart.courseList.length === 0) {
-        return res.status(400).json({ message: "לא ניתן לבצע הזמנה עם סל ריק" });
+        return res.status(400).json({ message: "לא ניתן לבצע רכישה עם סל ריק" });
       }
 
       const resolvedCart = await resolveCart(userCart);
@@ -81,7 +81,7 @@ const OrdersController = {
       }
 
       if (resolvedCart.courseList.length === 0) {
-        return res.status(400).json({ message: "לא ניתן לבצע הזמנה עם סל ריק" });
+        return res.status(400).json({ message: "לא ניתן לבצע רכישה עם סל ריק" });
       }
 
       const buyer = await users.findById(userId).select("courseIds");
@@ -102,7 +102,7 @@ const OrdersController = {
       }));
       const totalAmount = resolvedCart.subtotal;
       if (totalAmount <= 0) {
-        return res.status(400).json({ message: "אין בהזמנה קורסים בתשלום" });
+        return res.status(400).json({ message: "אין ברכישה קורסים בתשלום" });
       }
 
       // נשמרת רק אחרי פתיחת העסקה, כדי שלא תישאר הזמנה בלי תשלום. ה-_id נוצר כבר ב-new
@@ -132,23 +132,23 @@ const OrdersController = {
   capture: async (req, res) => {
     const { id } = req.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: "מזהה הזמנה לא תקין" });
+      return res.status(400).json({ message: "מזהה רכישה לא תקין" });
     }
     try {
       const order = await orders.findById(id);
       if (!order) {
-        return res.status(404).json({ message: "ההזמנה לא נמצאה" });
+        return res.status(404).json({ message: "הרכישה לא נמצאה" });
       }
       if (order.userId.toString() !== req.user.userId) {
-        return res.status(403).json({ message: "אין הרשאה לשלם על הזמנה זו" });
+        return res.status(403).json({ message: "אין הרשאה לשלם על רכישה זו" });
       }
       if (order.status !== "incomplete") {
-        return res.status(409).json({ message: "ההזמנה כבר שולמה או בוטלה" });
+        return res.status(409).json({ message: "הרכישה כבר שולמה או בוטלה" });
       }
 
       const payment = await payments.findOne({ orderId: order._id, status: "pending" });
       if (!payment) {
-        return res.status(409).json({ message: "אין תשלום ממתין להזמנה זו" });
+        return res.status(409).json({ message: "אין תשלום ממתין לרכישה זו" });
       }
 
       const capture = await captureProviderOrder(payment.providerOrderId);
@@ -162,7 +162,7 @@ const OrdersController = {
 
       const result = await completeOrder(order._id, payment._id, capture.transactionId);
       if (!result) {
-        return res.status(409).json({ message: "ההזמנה כבר שולמה או בוטלה" });
+        return res.status(409).json({ message: "הרכישה כבר שולמה או בוטלה" });
       }
 
       res.status(200).json({ order: result.order, payments: result.payment, user: result.user });
