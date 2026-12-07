@@ -20,6 +20,7 @@ export default function AdminCategoryFormPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [loadedCategoryId, setLoadedCategoryId] = useState(null);
 
   // נדרש לכניסה ישירה לכתובת העריכה, שבה הסטור עדיין ריק
   useEffect(() => {
@@ -28,17 +29,16 @@ export default function AdminCategoryFormPage() {
     }
   }, [dispatch, isEditMode]);
 
-  // מילוי הטופס בעריכה - שליפה ידנית מתוך מערך הקטגוריות שב-state, בלי פנייה נוספת לשרת
-  useEffect(() => {
-    const category = categoriesList.find((c) => c._id === categoryId);
-    if (!isEditMode || !category) return;
-
+  const category = isEditMode ? categoriesList.find((c) => c._id === categoryId) : undefined;
+  // הטופס מתמלא בזמן הרינדור ולא ב-effect, ופעם אחת לכל קטגוריה כדי לא לדרוס את מה שהוקלד
+  if (category && loadedCategoryId !== category._id) {
+    setLoadedCategoryId(category._id);
     setFormData({
       categoryName: category.categoryName || "",
     });
-  }, [categoryId, categoriesList, isEditMode]);
+  }
 
-  const isNotFound = isEditMode && categoriesList.length > 0 && !categoriesList.some((c) => c._id === categoryId);
+  const isNotFound = isEditMode && categoriesList.length > 0 && !category;
   const displayError = isNotFound ? "הקטגוריה לא נמצאה" : error;
 
   const handleInputChange = (e) => {

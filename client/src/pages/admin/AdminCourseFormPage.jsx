@@ -34,6 +34,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
   const [lessonsReady, setLessonsReady] = useState(false);
   const [lessonsError, setLessonsError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [loadedCourseId, setLoadedCourseId] = useState(null);
 
   // הקטגוריות נדרשות לרשימת הבחירה בטופס
   useEffect(() => {
@@ -49,11 +50,11 @@ const isEditMode = courseId !== undefined && courseId !== "";
     }
   }, [dispatch, isEditMode]);
 
-  // מילוי הטופס נעשה מתוך הרשימה שבסטור ולא בפנייה נפרדת לשרת עבור קורס בודד
-  useEffect(() => {
-    const course = coursesList.find((c) => c._id === courseId);
-    if (!isEditMode || !course) return;
-
+  // מילוי הטופס נעשה מתוך הרשימה שבסטור ולא בפנייה נפרדת לשרת עבור קורס בודד.
+  // בזמן הרינדור ולא ב-effect, ופעם אחת לכל קורס כדי לא לדרוס את מה שהוקלד
+  const course = isEditMode ? coursesList.find((c) => c._id === courseId) : undefined;
+  if (course && loadedCourseId !== course._id) {
+    setLoadedCourseId(course._id);
     setFormData({
       courseName: course.courseName || "",
       categoryId: course.categoryId || "",
@@ -62,7 +63,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
       courseDescription: course.courseDescription || "",
       courseContent: course.courseContent || [],
     });
-  }, [courseId, coursesList, isEditMode]);
+  }
 
   // השמירה מחליפה את כל רשימת השיעורים, ולכן היא חסומה עד שהשיעורים הקיימים נטענו
   useEffect(() => {
@@ -107,7 +108,7 @@ const isEditMode = courseId !== undefined && courseId !== "";
     };
   }, [courseId, isEditMode, retryCount]);
 
-  const isNotFound = isEditMode && coursesList.length > 0 && !coursesList.some((c) => c._id === courseId);
+  const isNotFound = isEditMode && coursesList.length > 0 && !course;
   const displayError = isNotFound ? "הקורס לא נמצא" : error;
 
   const handleInputChange = (e) => {
