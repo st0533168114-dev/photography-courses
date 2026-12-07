@@ -14,7 +14,7 @@ export default function SessionExpiryListener() {
       return;
     }
     const handleExpired = () => {
-      dispatch(logoutUser());
+      // קודם המעבר ואז הניתוק: אחרת דף מוגן (כמו הפרופיל) מעביר בעצמו להתחברות ודורס את ההודעה
       navigate("/login", {
         replace: true,
         state: {
@@ -22,6 +22,7 @@ export default function SessionExpiryListener() {
           message: "פג תוקף החיבור, יש להתחבר מחדש",
         },
       });
+      dispatch(logoutUser());
     };
     window.addEventListener("auth:expired", handleExpired);
     return () => window.removeEventListener("auth:expired", handleExpired);
