@@ -31,7 +31,7 @@ const renewTokenIfNeeded = async (decoded, res) => {
   res.set("X-Token", signToken(user, decoded.loginAt));
 };
 
-export const authenticate = async (req, res) => {
+export const checkAndRenewToken = async (req, res) => {
   const decoded = decodeToken(req.headers.authorization);
   if (!decoded) {
     return false;
@@ -42,7 +42,7 @@ export const authenticate = async (req, res) => {
 };
 
 const jwtMiddleware = async (req, res, next) => {
-  if (!(await authenticate(req, res))) {
+  if (!(await checkAndRenewToken(req, res))) {
     return res.status(401).send({
       message: "Unauthorized",
     });
