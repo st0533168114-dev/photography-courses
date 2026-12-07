@@ -20,9 +20,7 @@ const decodeToken = (authHeader) => {
 
 const renewTokenIfNeeded = async (decoded, res) => {
   const now = Math.floor(Date.now() / 1000);
-  // בטוקן מלפני השינוי אין loginAt, ולכן זמן ההנפקה משמש במקומו
-  const loginAt = decoded.loginAt ?? decoded.iat;
-  if (decoded.exp - now > RENEW_WINDOW_SECONDS || now - loginAt > MAX_SESSION_SECONDS) {
+  if (decoded.exp - now > RENEW_WINDOW_SECONDS || now - decoded.loginAt > MAX_SESSION_SECONDS) {
     return;
   }
   // בדיקה במסד, כדי שמשתמש שהושבת או נמחק לא יקבל טוקן חדש
@@ -30,7 +28,7 @@ const renewTokenIfNeeded = async (decoded, res) => {
   if (user?.status !== "active") {
     return;
   }
-  res.set("X-Token", signToken(user, loginAt));
+  res.set("X-Token", signToken(user, decoded.loginAt));
 };
 
 export const authenticate = async (req, res) => {
