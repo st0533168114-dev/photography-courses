@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import CategoryItem from "./CategoryItem";
 import { getCategories, clearCategoriesError } from "../redux/slices/categoriesSlice";
@@ -34,17 +35,16 @@ export default function CategoryGrid(props) {
 
   return (
     <>
-      {/* category={null} הוא הסימן ל-CategoryItem להציג את כרטיס "לכל הקורסים" */}
-      {showAllCourses && (
-        <div className={styles.featuredRow}>
-          <CategoryItem category={null} />
-        </div>
-      )}
       <div className={styles.grid}>
         {categoriesList.map((singleCategory) => (
           <CategoryItem key={singleCategory._id} category={singleCategory} />
         ))}
       </div>
+      {showAllCourses && (
+        <Link to="/courses" className={styles.allCoursesLink}>
+          לכל הקורסים
+        </Link>
+      )}
     </>
   );
 }

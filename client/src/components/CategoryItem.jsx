@@ -1,21 +1,24 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import styles from "../css/components/CategoryItem.module.css";
+
+const getCountLabel = (count) => {
+  if (!count) return "בקרוב";
+  if (count === 1) return "קורס אחד";
+  return `${count} קורסים`;
+};
 
 export default function CategoryItem(props) {
   const { category } = props;
-  const navigate = useNavigate();
-  // category ריק משמש בכוונה ככרטיס "לכל הקורסים", כדי לא ליצור קומפוננטה נפרדת עבורו
-  const categoryName = category?.categoryName || "לכל הקורסים";
-  const destination = category?._id ? `/courses/${category._id}` : "/courses";
-
-  const isAllCourses = !category?._id;
 
   return (
-    <div
-      className={`${styles.category} ${isAllCourses ? styles.allCoursesCard : ""}`}
-      onClick={() => navigate(destination)}
-    >
-      <h3 className={styles.title}>{categoryName}</h3>
-    </div>
+    <Link to={`/courses/${category._id}`} className={styles.card}>
+      {category.categoryImage && (
+        <img src={category.categoryImage} alt="" className={styles.image} />
+      )}
+      <div className={styles.overlay}>
+        <h3 className={styles.title}>{category.categoryName}</h3>
+        <span className={styles.count}>{getCountLabel(category.coursesCount)}</span>
+      </div>
+    </Link>
   );
 }
