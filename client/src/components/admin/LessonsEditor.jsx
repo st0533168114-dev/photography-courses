@@ -1,5 +1,4 @@
 import { nanoid } from "@reduxjs/toolkit";
-import LessonsPaste from "./LessonsPaste";
 import styles from "../../css/components/admin/LessonsEditor.module.css";
 
 export default function LessonsEditor(props) {
@@ -7,10 +6,6 @@ export default function LessonsEditor(props) {
 
   const handleAdd = () => {
     onChange([...lessons, { key: nanoid(), title: "", videoUrl: "", duration: "" }]);
-  };
-
-  const handleAddPasted = (pastedLessons) => {
-    onChange([...lessons, ...pastedLessons.map((lesson) => ({ ...lesson, key: nanoid() }))]);
   };
 
   const handleLessonChange = (key, e) => {
@@ -115,8 +110,6 @@ export default function LessonsEditor(props) {
       <button type="button" className={styles.addBtn} onClick={handleAdd}>
         + הוספת שיעור
       </button>
-
-      <LessonsPaste lessons={lessons} onAdd={handleAddPasted} />
     </div>
   );
 }
