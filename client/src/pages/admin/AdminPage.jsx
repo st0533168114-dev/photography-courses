@@ -13,6 +13,8 @@ const adminSections = [
   { to: "/admin/payments/list", prefix: "/admin/payments", label: "ניהול תשלומים" },
   { to: "/admin/faq/list", prefix: "/admin/faq", label: "שאלות ותשובות" },
   { to: "/admin/contactMessages/list", prefix: "/admin/contactMessages", label: "פניות" },
+  { to: "/admin/siteImages/hero", prefix: "/admin/siteImages/hero", label: "ניהול תמונות באנר" },
+  { to: "/admin/siteImages/gallery", prefix: "/admin/siteImages/gallery", label: "ניהול גלריית תלמידות" },
 ];
 
 export default function AdminPage() {

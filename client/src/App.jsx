@@ -25,6 +25,7 @@ import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
 import AdminFaqPage from "./pages/admin/AdminFaqPage";
 import AdminFaqFormPage from "./pages/admin/AdminFaqFormPage";
 import AdminContactMessagesPage from "./pages/admin/AdminContactMessagesPage";
+import AdminSiteImagesPage from "./pages/admin/AdminSiteImagesPage";
 import AdminRoute from "./components/AdminRoute";
 import SessionExpiryListener from "./components/SessionExpiryListener";
 import CreateOrderPage from "./pages/CreateOrderPage";
@@ -112,6 +113,8 @@ function App() {
                 <Route path='faq/:faqId/edit' element={<AdminFaqFormPage />}></Route>
 
                 <Route path='contactMessages/list' element={<AdminContactMessagesPage />}></Route>
+
+                <Route path='siteImages/:section' element={<AdminSiteImagesPage />}></Route>
           </Route>
 
           <Route path="*" element={<NotFoundPage />}></Route>
