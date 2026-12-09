@@ -9,6 +9,7 @@ import LoginPage from "./pages/LoginPage";
 import MyCoursesPage from "./pages/MyCoursesPage";
 import ProfilePage from "./pages/ProfilePage";
 import HomePage from "./pages/HomePage";
+import GalleryPage from "./pages/GalleryPage";
 import CoursesPage from "./pages/CoursesPage";
 import AdminPage from "./pages/admin/AdminPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
@@ -66,6 +67,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />}></Route>
           <Route path="/about" element={<AboutPage />}></Route>
+          <Route path="/gallery" element={<GalleryPage />}></Route>
           <Route path="/cart" element={<ShoppingCartPage />}></Route>
 
           <Route path="/createOrder" element={<CreateOrderPage />}></Route>
