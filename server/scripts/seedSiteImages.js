@@ -35,7 +35,7 @@ const run = async () => {
     console.log(`יוכנסו ${HERO_IMAGES.length} תמונות באנר (תצוגה בלבד, לא שונה כלום)`);
     return;
   }
-  const docs = HERO_IMAGES.map((imageUrl, order) => ({ imageUrl, section: "hero", order }));
+  const docs = HERO_IMAGES.map((imageUrl) => ({ imageUrl, section: "hero" }));
   await siteImages.insertMany(docs);
   console.log(`הוכנסו ${docs.length} תמונות באנר`);
 };

@@ -9,9 +9,7 @@ export default function WellcomeSection() {
   const siteImagesListStatus = useSelector((state) => state.siteImages.listStatus);
   const [currentImage, setCurrentImage] = useState(0);
 
-  const heroImages = siteImagesList
-    .filter((img) => img.section === "hero")
-    .sort((a, b) => a.order - b.order);
+  const heroImages = siteImagesList.filter((img) => img.section === "hero");
 
   useEffect(() => {
     if (siteImagesListStatus === "idle") {

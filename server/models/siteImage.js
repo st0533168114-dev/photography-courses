@@ -19,10 +19,6 @@ const SiteImageSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
-    order: {
-      type: Number,
-      default: 0,
-    },
   },
   { timestamps: true }
 );

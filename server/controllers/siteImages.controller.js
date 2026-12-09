@@ -4,7 +4,8 @@ import { isCloudinaryUrl } from "../services/media.service.js";
 const SiteImagesController = {
   get: async (req, res) => {
     try {
-      const imagesList = await siteImages.find({}).sort({ order: 1, createdAt: 1 });
+      // תמונות שנשמרו יחד מקבלות אותו createdAt, ו-_id שומר ביניהן את סדר ההוספה
+      const imagesList = await siteImages.find({}).sort({ createdAt: 1, _id: 1 });
       res.status(200).json(imagesList);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -20,14 +21,7 @@ const SiteImagesController = {
       return res.status(400).json({ message: "המקום שנבחר אינו תקין" });
     }
     try {
-      // תמונה חדשה נכנסת בסוף, כדי לא לשנות את הסדר שהמנהלת קבעה
-      const last = await siteImages.findOne({ section }).sort({ order: -1 });
-      const newImage = new siteImages({
-        imageUrl,
-        section,
-        photographerName,
-        order: last ? last.order + 1 : 0,
-      });
+      const newImage = new siteImages({ imageUrl, section, photographerName });
       await newImage.save();
       res.status(201).json(newImage);
     } catch (error) {
@@ -35,20 +29,17 @@ const SiteImagesController = {
     }
   },
 
-  // מחליפים תמונה במחיקה והוספה, ולכן כאן משתנים רק שם הצלמת והסדר
+  // מחליפים תמונה במחיקה והוספה, ולכן כאן משתנה רק שם הצלמת
   put: async (req, res) => {
     const { id } = req.params;
-    const { photographerName, order } = req.body;
-    if (photographerName !== undefined && typeof photographerName !== "string") {
+    const { photographerName } = req.body;
+    if (typeof photographerName !== "string") {
       return res.status(400).json({ message: "שם הצלמת אינו תקין" });
-    }
-    if (order !== undefined && !Number.isInteger(order)) {
-      return res.status(400).json({ message: "הסדר אינו תקין" });
     }
     try {
       const updatedImage = await siteImages.findByIdAndUpdate(
         id,
-        { photographerName, order },
+        { photographerName },
         { returnDocument: "after", runValidators: true }
       );
       if (!updatedImage) {
