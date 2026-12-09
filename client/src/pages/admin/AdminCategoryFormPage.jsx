@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import ImageUploadButton from "../../components/ImageUploadButton";
 import {
   getCategories,
   addCategory,
@@ -18,6 +19,7 @@ export default function AdminCategoryFormPage() {
 
   const [formData, setFormData] = useState({
     categoryName: "",
+    categoryImage: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -37,6 +39,7 @@ export default function AdminCategoryFormPage() {
     setLoadedCategoryId(category._id);
     setFormData({
       categoryName: category.categoryName || "",
+      categoryImage: category.categoryImage || "",
     });
   }
 
@@ -51,6 +54,13 @@ export default function AdminCategoryFormPage() {
     }));
   };
 
+  const handleImageUpload = (url) => {
+    setFormData((prev) => ({
+      ...prev,
+      categoryImage: url,
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.categoryName.trim()) {
@@ -61,11 +71,16 @@ export default function AdminCategoryFormPage() {
     setLoading(true);
     setError(null);
 
+    const categoryToSave = {
+      categoryName: formData.categoryName,
+      categoryImage: formData.categoryImage || undefined,
+    };
+
     try {
       if (isEditMode) {
-        await dispatch(updateCategory({ categoryId, categoryToUpdate: formData })).unwrap();
+        await dispatch(updateCategory({ categoryId, categoryToUpdate: categoryToSave })).unwrap();
       } else {
-        await dispatch(addCategory(formData)).unwrap();
+        await dispatch(addCategory(categoryToSave)).unwrap();
       }
       navigate("/admin/categories/list");
     } catch (err) {
@@ -94,6 +109,19 @@ export default function AdminCategoryFormPage() {
             required
           />
           {nameError && <p className={styles.fieldError}>{nameError}</p>}
+        </div>
+
+        <div className={styles.formGroup}>
+          <label>תמונת הקטגוריה</label>
+          {formData.categoryImage && (
+            <img src={formData.categoryImage} alt="תמונת הקטגוריה" className={styles.imagePreview} />
+          )}
+          <ImageUploadButton
+            folder="photography-courses/categories"
+            label={formData.categoryImage ? "החלפת תמונה" : "העלאת תמונה"}
+            onUpload={handleImageUpload}
+            onError={setError}
+          />
         </div>
 
         <div className={styles.buttonGroup}>
