@@ -9,6 +9,7 @@ import LoginPage from "./pages/LoginPage";
 import MyCoursesPage from "./pages/MyCoursesPage";
 import ProfilePage from "./pages/ProfilePage";
 import HomePage from "./pages/HomePage";
+import GalleryPage from "./pages/GalleryPage";
 import CoursesPage from "./pages/CoursesPage";
 import AdminPage from "./pages/admin/AdminPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
@@ -25,6 +26,7 @@ import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
 import AdminFaqPage from "./pages/admin/AdminFaqPage";
 import AdminFaqFormPage from "./pages/admin/AdminFaqFormPage";
 import AdminContactMessagesPage from "./pages/admin/AdminContactMessagesPage";
+import AdminSiteImagesPage from "./pages/admin/AdminSiteImagesPage";
 import AdminRoute from "./components/AdminRoute";
 import SessionExpiryListener from "./components/SessionExpiryListener";
 import CreateOrderPage from "./pages/CreateOrderPage";
@@ -65,6 +67,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />}></Route>
           <Route path="/about" element={<AboutPage />}></Route>
+          <Route path="/gallery" element={<GalleryPage />}></Route>
           <Route path="/cart" element={<ShoppingCartPage />}></Route>
 
           <Route path="/createOrder" element={<CreateOrderPage />}></Route>
@@ -112,6 +115,8 @@ function App() {
                 <Route path='faq/:faqId/edit' element={<AdminFaqFormPage />}></Route>
 
                 <Route path='contactMessages/list' element={<AdminContactMessagesPage />}></Route>
+
+                <Route path='siteImages/:section' element={<AdminSiteImagesPage />}></Route>
           </Route>
 
           <Route path="*" element={<NotFoundPage />}></Route>

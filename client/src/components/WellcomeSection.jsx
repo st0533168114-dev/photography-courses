@@ -1,43 +1,60 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { getSiteImages } from "../redux/slices/siteImagesSlice";
 import styles from "../css/components/WellcomeSection.module.css";
 
-const CLOUDINARY_BASE = "https://res.cloudinary.com/tcs2p8ac/image/upload/w_1920,c_limit,q_auto,f_webp";
-
-const images = [
-  `${CLOUDINARY_BASE}/v1792076553/1Q3A9517_-_%D7%A2%D7%95%D7%AA%D7%A7-Y2flmcgv.jpg`,
-  `${CLOUDINARY_BASE}/v1792076551/1Q3A8836-DgVUDjjl.jpg`,
-  `${CLOUDINARY_BASE}/v1792076551/1Q3A9257_copy-Cwll_37m.jpg`,
-  `${CLOUDINARY_BASE}/v1792076550/1Q3A0424_copy-D5qj4py7.jpg`,
-  `${CLOUDINARY_BASE}/v1792076549/1Q3A0466_-_%D7%A2%D7%95%D7%AA%D7%A7-D_4uYDxJ.jpg`,
-  `${CLOUDINARY_BASE}/v1792076549/1Q3A2771_copy-B2GuQsis.jpg`,
-  `${CLOUDINARY_BASE}/v1792076549/469A3703-CSYFhqnp.jpg`,
-  `${CLOUDINARY_BASE}/v1792076549/1Q3A1715-BO7esbxm.jpg`,
-];
-
 export default function WellcomeSection() {
+  const dispatch = useDispatch();
+  const siteImagesList = useSelector((state) => state.siteImages.siteImagesList || []);
+  const siteImagesListStatus = useSelector((state) => state.siteImages.listStatus);
   const [currentImage, setCurrentImage] = useState(0);
 
+  const heroImages = siteImagesList.filter((img) => img.section === "hero");
+
   useEffect(() => {
+    if (siteImagesListStatus === "idle") {
+      dispatch(getSiteImages());
+    }
+  }, [dispatch, siteImagesListStatus]);
+
+  useEffect(() => {
+    if (heroImages.length < 2) {
+      return;
+    }
     const interval = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % images.length);
+      setCurrentImage((prev) => (prev + 1) % heroImages.length);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [heroImages.length]);
 
   return (
-    <section
-      className={styles.section}
-      style={{
-        backgroundImage: `url(${images[currentImage]})`,
-      }}
-    >
+    <section className={styles.section}>
+      {heroImages.map((img, index) => (
+        <img
+          key={img._id}
+          src={img.imageUrl}
+          alt=""
+          className={`${styles.slide} ${index === currentImage ? styles.active : ""}`}
+        />
+      ))}
+
       <div className={styles.overlay}>
-        <h2 className={styles.title}>
-          בואי להגשים את החלום שלך
-          <br />
-          עם קורס דיגיטלי לצילום
-        </h2>
+        <div className={styles.content}>
+          <h2 className={styles.title}>
+            בואי להגשים את החלום שלך
+            <br />
+            עם קורס דיגיטלי לצילום
+          </h2>
+          <p className={styles.quote}>
+            המטרה שלי פשוטה: שתהפכי את הצילום שלך ל'וואו'.
+            <span className={styles.signature}>מירלה כהן</span>
+          </p>
+          <Link to="/about" className={styles.aboutLink}>
+            עוד עליי
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -1,0 +1,99 @@
+.section {
+  padding: var(--space-8) 0;
+  background: var(--color-text);
+  text-align: center;
+}
+
+.heading {
+  margin: 0 0 var(--space-7);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xl);
+}
+
+.marquee {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: scroll calc(var(--image-count) * 5s) linear infinite;
+}
+
+.marquee:hover .track {
+  animation-play-state: paused;
+}
+
+/* margin ולא gap: עם gap שני חצאי הפס לא שווים בדיוק, ונראית קפיצה בסוף כל סבב */
+.item {
+  position: relative;
+  margin: 0;
+  margin-inline-end: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.image {
+  display: block;
+  height: 280px;
+  width: auto;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-overlay-dark-55);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  text-align: right;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.item:hover .caption {
+  opacity: 1;
+}
+
+.allLink {
+  display: inline-block;
+  margin-top: var(--space-7);
+  padding: var(--space-3) var(--space-7);
+  border: var(--border-width) solid var(--color-text-inverse);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.allLink:hover {
+  background: var(--color-text-inverse);
+  color: var(--color-text);
+}
+
+/* באתר מימין לשמאל הפס נמשך שמאלה, ולכן הוא זז ימינה */
+@keyframes scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@media (max-width: 640px) {
+  .image {
+    height: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+
+  .marquee {
+    overflow-x: auto;
+  }
+}

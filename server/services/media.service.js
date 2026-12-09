@@ -2,7 +2,7 @@ import { v2 as cloudinary } from "cloudinary";
 
 // ההקטנה וסוגי הקבצים מוגדרים ב-preset בחשבון Cloudinary, ונאכפים שם ולא בדפדפן
 const UPLOAD_PRESET = "site_images";
-const ALLOWED_FOLDERS = ["photography-courses/courses", "photography-courses/home"];
+const ALLOWED_FOLDERS = ["photography-courses/courses", "photography-courses/site"];
 
 export const signUpload = (paramsToSign) => {
   if (
