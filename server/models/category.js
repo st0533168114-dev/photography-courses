@@ -9,6 +9,9 @@ const CategorySchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
+  categoryImage: {
+    type: String,
+  },
 });
 
 export default mongoose.model("categories", CategorySchema);

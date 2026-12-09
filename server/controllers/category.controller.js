@@ -1,12 +1,24 @@
 import mongoose from "mongoose";
 import categories from "../models/category.js";
 import courses from "../models/course.js";
+import { isCloudinaryUrl } from "../services/media.service.js";
+
+const hasNonCloudinaryImage = ({ categoryImage }) =>
+  categoryImage !== undefined && !isCloudinaryUrl(categoryImage);
 
 const CategoriesController = {
   get: async (req, res) => {
     try {
-      const categoriesList = await categories.find({});
-      res.status(200).json(categoriesList);
+      const categoriesList = await categories.find({}).lean();
+      const counts = await courses.aggregate([
+        { $match: { status: "available" } },
+        { $group: { _id: "$categoryId", count: { $sum: 1 } } },
+      ]);
+      const categoriesWithCount = categoriesList.map((category) => ({
+        ...category,
+        coursesCount: counts.find((item) => item._id?.equals(category._id))?.count || 0,
+      }));
+      res.status(200).json(categoriesWithCount);
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
@@ -25,10 +37,14 @@ const CategoriesController = {
   },
 
   post: async (req, res) => {
-    const { categoryName } = req.body;
+    const { categoryName, categoryImage } = req.body;
+    if (hasNonCloudinaryImage(req.body)) {
+      return res.status(400).json({ message: "יש להעלות את תמונת הקטגוריה דרך הטופס" });
+    }
     try {
       const newCategory = new categories({
         categoryName,
+        categoryImage,
       });
       await newCategory.save();
       res.status(201).json(newCategory);
@@ -39,9 +55,12 @@ const CategoriesController = {
 
   put: async (req, res) => {
     const { id } = req.params;
-    const category = req.body;
+    const { categoryName, categoryImage } = req.body;
+    if (hasNonCloudinaryImage(req.body)) {
+      return res.status(400).json({ message: "יש להעלות את תמונת הקטגוריה דרך הטופס" });
+    }
     try {
-      const updatedCategory = await categories.findByIdAndUpdate(id, category, {
+      const updatedCategory = await categories.findByIdAndUpdate(id, { categoryName, categoryImage }, {
         returnDocument: "after",
         runValidators: true, // Mongoose לא מריץ ולידציה בעדכון אלא אם מבקשים במפורש
       });
