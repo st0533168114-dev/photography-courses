@@ -30,7 +30,8 @@ const CategoriesController = {
       if (!category) {
         return res.status(404).json({ message: "הקטגוריה לא נמצאה" });
       }
-      res.status(200).json(category);
+      const coursesCount = await courses.countDocuments({ categoryId: id, status: "available" });
+      res.status(200).json({ ...category.toObject(), coursesCount });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
@@ -47,7 +48,7 @@ const CategoriesController = {
         categoryImage,
       });
       await newCategory.save();
-      res.status(201).json(newCategory);
+      res.status(201).json({ ...newCategory.toObject(), coursesCount: 0 });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
@@ -69,7 +70,8 @@ const CategoriesController = {
         return res.status(404).json({ message: "הקטגוריה לא נמצאה" });
       }
 
-      res.status(200).json(updatedCategory);
+      const coursesCount = await courses.countDocuments({ categoryId: id, status: "available" });
+      res.status(200).json({ ...updatedCategory.toObject(), coursesCount });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
