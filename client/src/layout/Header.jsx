@@ -24,6 +24,7 @@ export default function Header() {
           <NavLink to="/" className={navLinkClassName}>דף הבית</NavLink>
           <NavLink to="/about" className={navLinkClassName}>אודות</NavLink>
           <NavLink to="/categories" className={navLinkClassName}>קורסים</NavLink>
+          <NavLink to="/gallery" className={navLinkClassName}>גלריית תלמידות</NavLink>
           <NavLink to="/contactUs" className={navLinkClassName}>צור קשר</NavLink>
         </nav>
         <div className={styles.actions}>

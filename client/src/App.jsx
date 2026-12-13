@@ -25,6 +25,8 @@ import AdminOrderDetailsPage from "./pages/admin/AdminOrderDetailsPage";
 import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
 import AdminFaqPage from "./pages/admin/AdminFaqPage";
 import AdminFaqFormPage from "./pages/admin/AdminFaqFormPage";
+import AdminRecommendationsPage from "./pages/admin/AdminRecommendationsPage";
+import AdminRecommendationFormPage from "./pages/admin/AdminRecommendationFormPage";
 import AdminContactMessagesPage from "./pages/admin/AdminContactMessagesPage";
 import AdminSiteImagesPage from "./pages/admin/AdminSiteImagesPage";
 import AdminSalesPage from "./pages/admin/AdminSalesPage";
@@ -114,6 +116,9 @@ function App() {
                 <Route path='faq/list' element={<AdminFaqPage />}></Route>
                 <Route path='faq/new' element={<AdminFaqFormPage />}></Route>
                 <Route path='faq/:faqId/edit' element={<AdminFaqFormPage />}></Route>
+                <Route path='recommendations/list' element={<AdminRecommendationsPage />}></Route>
+                <Route path='recommendations/new' element={<AdminRecommendationFormPage />}></Route>
+                <Route path='recommendations/:recommendationId/edit' element={<AdminRecommendationFormPage />}></Route>
 
                 <Route path='contactMessages/list' element={<AdminContactMessagesPage />}></Route>
 
