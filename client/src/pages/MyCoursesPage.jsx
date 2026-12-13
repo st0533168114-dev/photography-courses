@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import Header from "../layout/Header";
 import Footer from "../layout/Footer";
 import MyCourseItem from "../components/MyCourseItem";
@@ -40,7 +41,12 @@ export default function MyCoursesPage() {
         {error && <p className={styles.error}>שגיאה: {error}</p>}
 
         {!isLoading && !error && isLoggedIn && userCourses.length === 0 && (
-          <p className={styles.status}>עדיין לא רכשת קורסים.</p>
+          <div className={styles.emptyState}>
+            <p className={styles.status}>עדיין לא רכשת קורסים.</p>
+            <Link to="/courses" className={styles.emptyLink}>
+              לרכישת קורס
+            </Link>
+          </div>
         )}
 
         {!isLoading && !error && isLoggedIn && userCourses.length > 0 && (
