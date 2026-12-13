@@ -13,6 +13,10 @@ const quickActions = [
   { to: "/admin/courses/new/paid", label: "הוספת קורס בתשלום" },
   { to: "/admin/courses/new/free", label: "הוספת קורס חינמי" },
   { to: "/admin/categories/new", label: "הוספת קטגוריה" },
+  { to: "/admin/sales/list", label: "הוספת מבצע" },
+  { to: "/admin/siteImages/gallery", label: "הוספת תמונות לגלריה" },
+  { to: "/admin/recommendations/new", label: "הוספת המלצה" },
+  { to: "/admin/faq/new", label: "הוספת שאלה ותשובה" },
 ];
 
 export default function AdminDashboardPage() {
