@@ -4,6 +4,7 @@ import WellcomeSection from "../components/WellcomeSection";
 import HighlightsBar from "../components/HighlightsBar";
 import CategoryGrid from "../components/CategoryGrid";
 import GallerySection from "../components/GallerySection";
+import RecommendationsSection from "../components/RecommendationsSection";
 import FAQSection from "../components/FAQSection";
 import ContactUsSection from "../components/ContactUsSection";
 import StartLearningSection from "../components/StartLearningSection";
@@ -27,6 +28,11 @@ export default function HomePage() {
 
         <RevealOnScroll>
           <GallerySection />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <div className={styles.subtleSection}>
+            <RecommendationsSection />
+          </div>
         </RevealOnScroll>
         <RevealOnScroll>
           <div className={styles.whiteSection}>
