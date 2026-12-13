@@ -30,6 +30,17 @@ const getLessonsError = (lessons) => {
   return null;
 };
 
+const isValidCourseIds = (courseIds) =>
+  Array.isArray(courseIds) &&
+  courseIds.length > 0 &&
+  courseIds.every((id) => mongoose.Types.ObjectId.isValid(id));
+
+// בדיקה מראש, כדי שקורס חסר לא יגרום לשינוי חלקי
+const allCoursesExist = async (courseIds) => {
+  const existingCount = await courses.countDocuments({ _id: { $in: courseIds } });
+  return existingCount === new Set(courseIds).size;
+};
+
 // התפקיד נקרא מהמסד כי ה-token לא מתעדכן כשהתפקיד או הסטטוס משתנים
 const isAdminRequest = async (req) => {
   if (!req.user) {
@@ -175,6 +186,9 @@ const CoursesController = {
     if (course.status !== undefined) {
       return res.status(400).json({ message: "שינוי סטטוס נעשה בנתיב PUT /courses/:id/status" });
     }
+    if (course.discountPercent !== undefined || course.saleEndsAt !== undefined) {
+      return res.status(400).json({ message: "מבצע מוגדר בנתיב PUT /courses/sale" });
+    }
     if (hasNonCloudinaryImage(course)) {
       return res.status(400).json({ message: "יש להעלות את תמונת הקורס דרך הטופס" });
     }
@@ -219,6 +233,53 @@ const CoursesController = {
       course.status = transition.to;
       await course.save();
       res.status(200).json(course);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+  setSale: async (req, res) => {
+    const { courseIds, discountPercent, saleEndsAt } = req.body;
+    if (!isValidCourseIds(courseIds)) {
+      return res.status(400).json({ message: "רשימת הקורסים חסרה או אינה תקינה" });
+    }
+    if (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 99) {
+      return res.status(400).json({ message: "אחוז ההנחה חייב להיות מספר שלם בין 1 ל-99" });
+    }
+    const endDate = new Date(saleEndsAt);
+    if (Number.isNaN(endDate.getTime()) || endDate <= new Date()) {
+      return res.status(400).json({ message: "תאריך סיום המבצע חייב להיות בעתיד" });
+    }
+    try {
+      if (!(await allCoursesExist(courseIds))) {
+        return res.status(404).json({ message: "אחד הקורסים לא נמצא" });
+      }
+      await courses.updateMany(
+        { _id: { $in: courseIds } },
+        { discountPercent, saleEndsAt: endDate },
+        { runValidators: true }
+      );
+      // updateMany לא מחזיר מסמכים, והלקוח צריך אותם כדי לעדכן את הרשימה
+      const updatedCourses = await courses.find({ _id: { $in: courseIds } });
+      res.status(200).json(updatedCourses);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+  removeSale: async (req, res) => {
+    const { courseIds } = req.body;
+    if (!isValidCourseIds(courseIds)) {
+      return res.status(400).json({ message: "רשימת הקורסים חסרה או אינה תקינה" });
+    }
+    try {
+      if (!(await allCoursesExist(courseIds))) {
+        return res.status(404).json({ message: "אחד הקורסים לא נמצא" });
+      }
+      await courses.updateMany(
+        { _id: { $in: courseIds } },
+        { $unset: { discountPercent: "", saleEndsAt: "" } }
+      );
+      const updatedCourses = await courses.find({ _id: { $in: courseIds } });
+      res.status(200).json(updatedCourses);
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

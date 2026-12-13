@@ -57,6 +57,30 @@ export const changeCourseStatus = createAsyncThunk(
   }
 );
 
+export const setCoursesSale = createAsyncThunk(
+  "courses/setCoursesSale",
+  async (sale, thunkAPI) => {
+    try {
+      const response = await coursesApi.setCoursesSale(sale);
+      return response;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data?.message || "שמירת המבצע נכשלה");
+    }
+  }
+);
+
+export const removeCoursesSale = createAsyncThunk(
+  "courses/removeCoursesSale",
+  async (courseIds, thunkAPI) => {
+    try {
+      const response = await coursesApi.removeCoursesSale(courseIds);
+      return response;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data?.message || "ביטול המבצע נכשל");
+    }
+  }
+);
+
 export const deleteCourse = createAsyncThunk("courses/deleteCourse", async (courseId, thunkAPI) => {
   try {
     await coursesApi.deleteCourse(courseId);
@@ -161,6 +185,43 @@ export const coursesSlice = createSlice({
         }
       })
       .addCase(changeCourseStatus.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(setCoursesSale.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(setCoursesSale.fulfilled, (state, action) => {
+        state.isLoading = false;
+        // השרת מחזיר את כל הקורסים שעודכנו
+        action.payload.forEach((updatedCourse) => {
+          const index = state.coursesList.findIndex((c) => c._id === updatedCourse._id);
+          if (index !== -1) {
+            state.coursesList[index] = updatedCourse;
+          }
+        });
+      })
+      .addCase(setCoursesSale.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(removeCoursesSale.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(removeCoursesSale.fulfilled, (state, action) => {
+        state.isLoading = false;
+        action.payload.forEach((updatedCourse) => {
+          const index = state.coursesList.findIndex((c) => c._id === updatedCourse._id);
+          if (index !== -1) {
+            state.coursesList[index] = updatedCourse;
+          }
+        });
+      })
+      .addCase(removeCoursesSale.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })

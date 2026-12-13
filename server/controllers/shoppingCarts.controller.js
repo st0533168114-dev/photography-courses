@@ -3,6 +3,7 @@ import shoppingCarts from "../models/shoppingCart.js";
 import course from "../models/course.js";
 import users from "../models/user.js";
 import { resolveCart } from "../services/shoppingCart.service.js";
+import { getCurrentPrice } from "../services/pricing.service.js";
 
 const ShoppingCartsController = {
 
@@ -72,7 +73,7 @@ const ShoppingCartsController = {
           $push: {
             courseList: {
               courseId: courseId,
-              price: courseDetails.price,
+              price: getCurrentPrice(courseDetails),
             },
           },
         },
