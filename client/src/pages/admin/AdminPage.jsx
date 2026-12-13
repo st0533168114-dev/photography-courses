@@ -2,21 +2,57 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 
 import Header from "../../layout/Header";
 import Footer from "../../layout/Footer";
+import {
+  DashboardIcon,
+  CategoriesIcon,
+  CoursesIcon,
+  SalesIcon,
+  OrdersIcon,
+  PaymentsIcon,
+  UsersIcon,
+  MessagesIcon,
+  BannerIcon,
+  GalleryIcon,
+  RecommendationsIcon,
+  FaqIcon,
+} from "../../components/admin/AdminIcons";
 import styles from "../../css/pages/admin/AdminPage.module.css";
 
-const adminSections = [
-  { to: "/admin/dashboard", prefix: "/admin/dashboard", label: "לוח בקרה" },
-  { to: "/admin/categories/list", prefix: "/admin/categories", label: "ניהול קטגוריות" },
-  { to: "/admin/courses/list", prefix: "/admin/courses", label: "ניהול קורסים" },
-  { to: "/admin/sales/list", prefix: "/admin/sales", label: "ניהול מבצעים" },
-  { to: "/admin/users/list", prefix: "/admin/users", label: "ניהול משתמשים" },
-  { to: "/admin/orders/list", prefix: "/admin/orders", label: "ניהול רכישות" },
-  { to: "/admin/payments/list", prefix: "/admin/payments", label: "ניהול תשלומים" },
-  { to: "/admin/faq/list", prefix: "/admin/faq", label: "שאלות ותשובות" },
-  { to: "/admin/recommendations/list", prefix: "/admin/recommendations", label: "ניהול המלצות" },
-  { to: "/admin/contactMessages/list", prefix: "/admin/contactMessages", label: "פניות" },
-  { to: "/admin/siteImages/hero", prefix: "/admin/siteImages/hero", label: "ניהול תמונות באנר" },
-  { to: "/admin/siteImages/gallery", prefix: "/admin/siteImages/gallery", label: "ניהול גלריית תלמידות" },
+const ADMIN_SECTION_GROUPS = [
+  {
+    items: [{ to: "/admin/dashboard", prefix: "/admin/dashboard", label: "לוח בקרה", Icon: DashboardIcon }],
+  },
+  {
+    title: "קטלוג",
+    items: [
+      { to: "/admin/categories/list", prefix: "/admin/categories", label: "קטגוריות", Icon: CategoriesIcon },
+      { to: "/admin/courses/list", prefix: "/admin/courses", label: "קורסים", Icon: CoursesIcon },
+      { to: "/admin/sales/list", prefix: "/admin/sales", label: "מבצעים", Icon: SalesIcon },
+    ],
+  },
+  {
+    title: "מכירות",
+    items: [
+      { to: "/admin/orders/list", prefix: "/admin/orders", label: "רכישות", Icon: OrdersIcon },
+      { to: "/admin/payments/list", prefix: "/admin/payments", label: "תשלומים", Icon: PaymentsIcon },
+    ],
+  },
+  {
+    title: "משתמשים ופניות",
+    items: [
+      { to: "/admin/users/list", prefix: "/admin/users", label: "משתמשים", Icon: UsersIcon },
+      { to: "/admin/contactMessages/list", prefix: "/admin/contactMessages", label: "פניות", Icon: MessagesIcon },
+    ],
+  },
+  {
+    title: "תוכן האתר",
+    items: [
+      { to: "/admin/siteImages/hero", prefix: "/admin/siteImages/hero", label: "תמונות באנר", Icon: BannerIcon },
+      { to: "/admin/siteImages/gallery", prefix: "/admin/siteImages/gallery", label: "גלריית תלמידות", Icon: GalleryIcon },
+      { to: "/admin/recommendations/list", prefix: "/admin/recommendations", label: "המלצות", Icon: RecommendationsIcon },
+      { to: "/admin/faq/list", prefix: "/admin/faq", label: "שאלות ותשובות", Icon: FaqIcon },
+    ],
+  },
 ];
 
 export default function AdminPage() {
@@ -28,19 +64,25 @@ export default function AdminPage() {
       <main className={styles.main}>
         <div className={styles.layout}>
           <nav className={styles.sidebar}>
-            {adminSections.map((section) => {
-              const isActive = pathname.startsWith(section.prefix);
+            {ADMIN_SECTION_GROUPS.map((group) => (
+              <div key={group.items[0].to} className={styles.group}>
+                {group.title && <span className={styles.groupTitle}>{group.title}</span>}
+                {group.items.map((section) => {
+                  const isActive = pathname.startsWith(section.prefix);
 
-              return (
-                <Link
-                  key={section.to}
-                  to={section.to}
-                  className={isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink}
-                >
-                  {section.label}
-                </Link>
-              );
-            })}
+                  return (
+                    <Link
+                      key={section.to}
+                      to={section.to}
+                      className={isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink}
+                    >
+                      <section.Icon />
+                      {section.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
           <div className={styles.content}>
             <Outlet />
