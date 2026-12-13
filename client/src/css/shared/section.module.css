@@ -1,0 +1,16 @@
+.heading {
+  margin: 0 0 var(--space-7);
+  color: var(--color-text);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.heading::after {
+  content: "";
+  display: block;
+  width: var(--space-9);
+  height: var(--space-2px);
+  margin: var(--space-3) auto 0;
+  background: var(--color-accent);
+}

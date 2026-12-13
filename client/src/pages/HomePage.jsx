@@ -7,6 +7,7 @@ import GallerySection from "../components/GallerySection";
 import FAQSection from "../components/FAQSection";
 import ContactUsSection from "../components/ContactUsSection";
 import StartLearningSection from "../components/StartLearningSection";
+import RevealOnScroll from "../components/RevealOnScroll";
 import styles from "../css/pages/HomePage.module.css";
 
 export default function HomePage() {
@@ -17,14 +18,29 @@ export default function HomePage() {
         <WellcomeSection />
         <HighlightsBar />
 
-        <section className={styles.categoriesSection}>
-          <CategoryGrid showAllCourses={false} />
-        </section>
+        <RevealOnScroll>
+          <section className={styles.categoriesSection}>
+            <h2 className={styles.categoriesHeading}>הקורסים שלנו</h2>
+            <CategoryGrid showAllCourses={false} />
+          </section>
+        </RevealOnScroll>
 
-        <GallerySection />
-        <FAQSection />
-        <ContactUsSection />
-        <StartLearningSection />
+        <RevealOnScroll>
+          <GallerySection />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <div className={styles.whiteSection}>
+            <FAQSection />
+          </div>
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <div className={styles.subtleSection}>
+            <ContactUsSection />
+          </div>
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <StartLearningSection />
+        </RevealOnScroll>
       </main>
       <Footer />
     </>

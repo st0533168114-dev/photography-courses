@@ -3,6 +3,18 @@
 }
 
 .categoriesSection {
-  padding: var(--space-7) var(--space-6);
+  padding: var(--space-9) var(--space-6);
+  background: var(--color-bg-subtle);
+}
+
+.categoriesHeading {
+  composes: heading from "../shared/section.module.css";
+}
+
+.whiteSection {
+  background: var(--color-bg);
+}
+
+.subtleSection {
   background: var(--color-bg-subtle);
 }
