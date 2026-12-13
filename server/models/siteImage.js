@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const SITE_IMAGE_SECTIONS = ["hero", "gallery"];
+export const SITE_IMAGE_SECTIONS = ["hero", "gallery", "about"];
 
 const SiteImageSchema = new mongoose.Schema(
   {

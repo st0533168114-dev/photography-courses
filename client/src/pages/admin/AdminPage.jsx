@@ -48,6 +48,7 @@ const ADMIN_SECTION_GROUPS = [
     title: "תוכן האתר",
     items: [
       { to: "/admin/siteImages/hero", prefix: "/admin/siteImages/hero", label: "תמונות באנר", Icon: BannerIcon },
+      { to: "/admin/siteImages/about", prefix: "/admin/siteImages/about", label: "תמונת אודות", Icon: BannerIcon },
       { to: "/admin/siteImages/gallery", prefix: "/admin/siteImages/gallery", label: "גלריית תלמידות", Icon: GalleryIcon },
       { to: "/admin/recommendations/list", prefix: "/admin/recommendations", label: "המלצות", Icon: RecommendationsIcon },
       { to: "/admin/faq/list", prefix: "/admin/faq", label: "שאלות ותשובות", Icon: FaqIcon },
