@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { addContactMessage } from "../api/contactMessageApi";
 import { EMAIL_PATTERN } from "../constants/userValidation";
+import { CONTACT_NAME, CONTACT_PHONE, CONTACT_EMAIL } from "../constants/contact";
 import styles from "../css/components/ContactUsSection.module.css";
 
 const EMPTY_FORM = { firstName: "", lastName: "", phone: "", email: "", message: "" };
@@ -62,9 +63,9 @@ export default function ContactUsSection() {
     <div className={styles.section}>
       <h2 className={styles.heading}>צור קשר</h2>
 
-      <p className={styles.info}>מירלה כהן</p>
-      <p className={styles.info}>052-763-1008</p>
-      <p className={styles.info}>c0527631008@gmail.com</p>
+      <p className={styles.info}>{CONTACT_NAME}</p>
+      <p className={styles.info}>{CONTACT_PHONE}</p>
+      <p className={styles.info}>{CONTACT_EMAIL}</p>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <input type="text" name="firstName" placeholder="שם פרטי" value={formData.firstName} onChange={handleChange} required />
         {fieldErrors.firstName && <p className={styles.fieldError}>{fieldErrors.firstName}</p>}

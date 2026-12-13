@@ -6,6 +6,7 @@ import CategoryGrid from "../components/CategoryGrid";
 import GallerySection from "../components/GallerySection";
 import FAQSection from "../components/FAQSection";
 import ContactUsSection from "../components/ContactUsSection";
+import StartLearningSection from "../components/StartLearningSection";
 import styles from "../css/pages/HomePage.module.css";
 
 export default function HomePage() {
@@ -23,6 +24,7 @@ export default function HomePage() {
         <GallerySection />
         <FAQSection />
         <ContactUsSection />
+        <StartLearningSection />
       </main>
       <Footer />
     </>
