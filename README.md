@@ -10,6 +10,11 @@ Full-stack e-commerce platform for digital photography courses, built end-to-end
 - Pending payments are verified with PayPal: paid orders are completed and abandoned ones are cancelled
 - Admin management interface
 - Signed direct browser uploads to Cloudinary, with server-side URL validation
+- Lesson player for free and purchased courses (Vimeo / YouTube)
+- Time-limited course sales with a discount and end date
+- Student gallery, banner images and graduate recommendations, managed by the admin
+- Contact form with message management in the admin panel
+- Email login with automatic session renewal
 - RESTful API with Express & Mongoose (MongoDB)
 - Responsive UI built with React, Redux & React Router
 
@@ -40,6 +45,7 @@ photography-courses/
 │   ├── layout/       # Header and Footer
 │   ├── api/          # Axios calls to the server
 │   ├── redux/        # Store and slices
+│   ├── constants/    # Shared constant values
 │   └── css/          # CSS Modules
 └── server/
     ├── app.js        # Entry point: express, DB, CORS, routers
@@ -51,7 +57,7 @@ photography-courses/
 ```
 
 ## 🔌 API Routes
-`/users` · `/courses` · `/categories` · `/shoppingCarts` · `/orders` · `/payments` · `/faq` · `/media`
+`/users` · `/courses` · `/categories` · `/shoppingCarts` · `/orders` · `/payments` · `/faq` · `/media` · `/contactMessages` · `/siteImages` · `/recommendations`
 
 ## 🚀 Getting Started
 
