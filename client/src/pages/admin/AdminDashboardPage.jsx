@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import AdminPageHeader from "../../components/admin/AdminPageHeader";
+import { UsersIcon, OrdersIcon, CoursesIcon, MessagesIcon } from "../../components/admin/AdminIcons";
 import { getUsersCount } from "../../api/userApi";
 import { getOrdersCount } from "../../api/orderApi";
 import { getContactMessagesCount } from "../../api/contactMessageApi";
@@ -55,10 +56,10 @@ export default function AdminDashboardPage() {
   const activeCoursesCount = coursesList.filter((course) => course.status === "available").length;
 
   const stats = [
-    { key: "users", label: "מספר משתמשים", value: usersCount, loading: isLoading },
-    { key: "orders", label: "סך רכישות", value: ordersCount, loading: isLoading },
-    { key: "courses", label: "קורסים פעילים", value: activeCoursesCount, loading: coursesLoading },
-    { key: "inquiries", label: "פניות חדשות", value: newContactMessagesCount, loading: isLoading },
+    { key: "users", label: "מספר משתמשים", value: usersCount, loading: isLoading, Icon: UsersIcon, tone: styles.tonePrimary },
+    { key: "orders", label: "סך רכישות", value: ordersCount, loading: isLoading, Icon: OrdersIcon, tone: styles.toneAccent },
+    { key: "courses", label: "קורסים פעילים", value: activeCoursesCount, loading: coursesLoading, Icon: CoursesIcon, tone: styles.toneInfo },
+    { key: "inquiries", label: "פניות חדשות", value: newContactMessagesCount, loading: isLoading, Icon: MessagesIcon, tone: styles.toneSuccess },
   ];
 
   return (
@@ -70,9 +71,11 @@ export default function AdminDashboardPage() {
       <div className={styles.statsGrid}>
         {stats.map((stat) => (
           <div key={stat.key} className={styles.statCard}>
+            <span className={`${styles.statIcon} ${stat.tone}`}>
+              <stat.Icon />
+            </span>
             <span className={styles.statLabel}>{stat.label}</span>
             <strong className={styles.statValue}>{stat.loading ? "..." : stat.value}</strong>
-            {stat.hint && <span className={styles.statHint}>{stat.hint}</span>}
           </div>
         ))}
       </div>
