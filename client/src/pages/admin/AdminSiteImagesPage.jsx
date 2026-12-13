@@ -13,10 +13,11 @@ import {
 } from "../../redux/slices/siteImagesSlice";
 import styles from "../../css/pages/admin/AdminSiteImagesPage.module.css";
 
-// אותו עמוד משמש את שני סוגי התמונות, והנתיב קובע איזה מהם מוצג
+// אותו עמוד משמש את כל סוגי התמונות, והנתיב קובע איזה מהם מוצג
 const SECTION_TITLES = {
   hero: "ניהול תמונות באנר",
   gallery: "ניהול גלריית תלמידות",
+  about: "ניהול תמונת אודות",
 };
 
 export default function AdminSiteImagesPage() {
@@ -31,6 +32,7 @@ export default function AdminSiteImagesPage() {
   const [actionError, setActionError] = useState(null);
 
   const sectionImages = siteImagesList.filter((img) => img.section === section);
+  const isSingleImage = section === "about";
 
   useEffect(() => {
     // שגיאה ממוטציה שנכשלה נשארת בסטור הגלובלי ולא מתנקה לבד
@@ -92,13 +94,17 @@ export default function AdminSiteImagesPage() {
       <AdminPageHeader title={SECTION_TITLES[section]} />
 
       <div className={styles.toolbar}>
-        <ImageUploadButton
-          folder="photography-courses/site"
-          multiple
-          label="הוספת תמונות"
-          onUpload={handleUpload}
-          onError={setActionError}
-        />
+        {isSingleImage && sectionImages.length > 0 ? (
+          <p className={styles.status}>כדי להחליף את התמונה, מוחקים אותה ומעלים חדשה.</p>
+        ) : (
+          <ImageUploadButton
+            folder="photography-courses/site"
+            multiple={!isSingleImage}
+            label={isSingleImage ? "העלאת תמונה" : "הוספת תמונות"}
+            onUpload={handleUpload}
+            onError={setActionError}
+          />
+        )}
       </div>
 
       {actionError && <div className={styles.error}>{actionError}</div>}
