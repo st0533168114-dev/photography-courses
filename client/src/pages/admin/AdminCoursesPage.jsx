@@ -42,7 +42,7 @@ const actionConfig = {
   },
   archive: {
     title: "העברה לארכיון",
-    message: "הקורס לא יוצג יותר בקטלוג. לקוחות שרכשו אותו ימשיכו לראות אותו.",
+    message: "הקורס לא יוצג יותר בקטלוג. משתמשים שרכשו אותו ימשיכו לראות אותו.",
     confirmLabel: "העבר לארכיון",
     action: "archive",
   },
@@ -70,7 +70,9 @@ export default function AdminCoursesPage() {
   const loading = useSelector((state) => state.courses.isLoading);
   const [pendingAction, setPendingAction] = useState(null);
   const [actionError, setActionError] = useState(null);
-  const [showArchived, setShowArchived] = useState(false);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("notArchived");
   // שגיאת שליפה מקומית ולא מהסטור - רק כישלון בטעינה מצדיק להחליף את הטבלה בהודעת שגיאה
   const [loadError, setLoadError] = useState(null);
 
@@ -134,9 +136,14 @@ export default function AdminCoursesPage() {
     }
   };
 
-  const displayedCourses = showArchived
-    ? courses
-    : courses.filter((course) => course.status !== "archived");
+  const searchTerm = search.trim().toLowerCase();
+  const displayedCourses = courses.filter((course) => {
+    const matchesName = course.courseName.toLowerCase().includes(searchTerm);
+    const matchesCategory = !categoryFilter || course.categoryId === categoryFilter;
+    const matchesStatus =
+      statusFilter === "notArchived" ? course.status !== "archived" : course.status === statusFilter;
+    return matchesName && matchesCategory && matchesStatus;
+  });
 
   const columns = [
     { key: "courseName", label: "שם הקורס" },
@@ -237,14 +244,42 @@ export default function AdminCoursesPage() {
         </button>
       </div>
 
-      <label className={styles.archiveFilter}>
+      <div className={styles.filters}>
         <input
-          type="checkbox"
-          checked={showArchived}
-          onChange={(e) => setShowArchived(e.target.checked)}
+          type="search"
+          className={styles.filterField}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="חיפוש לפי שם קורס"
+          aria-label="חיפוש קורסים"
         />
-        הצג קורסים בארכיון
-      </label>
+        <select
+          className={styles.filterField}
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="סינון לפי קטגוריה"
+        >
+          <option value="">כל הקטגוריות</option>
+          {categories.map((category) => (
+            <option key={category._id} value={category._id}>
+              {category.categoryName}
+            </option>
+          ))}
+        </select>
+        <select
+          className={styles.filterField}
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="סינון לפי סטטוס"
+        >
+          <option value="notArchived">הכל חוץ מארכיון</option>
+          {Object.entries(statusLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {actionError && <div className={styles.error}>{actionError}</div>}
 
@@ -254,7 +289,7 @@ export default function AdminCoursesPage() {
         rows={displayedCourses}
         loading={loading && courses.length === 0}
         error={loadError}
-        emptyMessage="אין קורסים"
+        emptyMessage={courses.length === 0 ? "אין קורסים" : "לא נמצאו תוצאות"}
       />
 
       <ConfirmDialog

@@ -3,6 +3,19 @@
   width: 100%;
 }
 
+.searchInput {
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
 .nameLink {
   color: var(--color-primary);
   font-weight: var(--font-weight-medium);

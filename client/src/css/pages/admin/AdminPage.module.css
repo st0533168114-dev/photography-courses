@@ -16,13 +16,29 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
   padding: var(--space-4) var(--space-3);
   background-color: var(--color-bg-subtle);
   border-left: var(--border-width) solid var(--color-border);
 }
 
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.groupTitle {
+  padding: 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
 .navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
@@ -35,6 +51,12 @@
 .navLink:hover {
   background-color: var(--color-primary-light);
   color: var(--color-primary-hover);
+}
+
+.navLink svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .navLinkActive {
@@ -64,10 +86,14 @@
     flex: 1 1 auto;
     width: 100%;
     height: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
     border-left: none;
     border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
   .content {

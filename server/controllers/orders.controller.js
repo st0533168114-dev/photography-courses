@@ -16,7 +16,8 @@ const OrdersController = {
         .find(filter)
         .populate("userId", "firstName lastName email")
         .populate("paymentsList")
-        .sort({ orderDate: -1 });
+        .sort({ orderDate: -1 })
+        .limit(Number(req.query.limit) || 0);
       res.status(200).json(ordersList);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -26,6 +27,19 @@ const OrdersController = {
     try {
       const count = await orders.countDocuments({});
       res.status(200).json({ count });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+  getMonthlyRevenue: async (req, res) => {
+    // לפי שעון ישראל, כדי שרכישה בלילה הראשון של החודש לא תיספר בחודש הקודם
+    const date = { date: "$orderDate", timezone: "Asia/Jerusalem" };
+    try {
+      const monthlyTotals = await orders.aggregate([
+        { $match: { status: "completed" } },
+        { $group: { _id: { year: { $year: date }, month: { $month: date } }, total: { $sum: "$totalAmount" } } },
+      ]);
+      res.status(200).json(monthlyTotals.map(({ _id, total }) => ({ year: _id.year, month: _id.month, total })));
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
