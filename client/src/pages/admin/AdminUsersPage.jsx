@@ -14,6 +14,7 @@ export default function AdminUsersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const loadUsers = async () => {
@@ -43,6 +44,13 @@ export default function AdminUsersPage() {
     }
   };
 
+  const searchTerm = search.trim().toLowerCase();
+  const displayedUsers = users.filter((user) =>
+    [`${user.firstName} ${user.lastName}`, user.email, user.phoneNumber].some((value) =>
+      value?.toLowerCase().includes(searchTerm)
+    )
+  );
+
   const columns = [
     {
       key: "firstName",
@@ -55,7 +63,7 @@ export default function AdminUsersPage() {
     },
     { key: "email", label: "אימייל" },
     { key: "phoneNumber", label: "טלפון" },
-    { key: "role", label: "תפקיד", render: (value) => (value === "admin" ? "מנהל" : "לקוח") },
+    { key: "role", label: "תפקיד", render: (value) => (value === "admin" ? "מנהל" : "משתמש") },
     {
       key: "status",
       label: "סטטוס",
@@ -114,14 +122,23 @@ export default function AdminUsersPage() {
     <div className={styles.container}>
       <AdminPageHeader title="ניהול משתמשים" />
 
+      <input
+        type="search"
+        className={styles.searchInput}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="חיפוש לפי שם, אימייל או טלפון"
+        aria-label="חיפוש משתמשים"
+      />
+
       {actionError && <div className={styles.error}>{actionError}</div>}
 
       <DataTable
         columns={columns}
-        rows={users}
+        rows={displayedUsers}
         loading={isLoading}
         error={loadError}
-        emptyMessage="אין משתמשים"
+        emptyMessage={users.length === 0 ? "אין משתמשים" : "לא נמצאו תוצאות"}
       />
     </div>
   );
