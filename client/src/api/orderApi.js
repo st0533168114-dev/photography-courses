@@ -4,9 +4,9 @@ export const getOrders = async (userId, limit) => {
   const response = await api.get(`/orders`, { params: { userId, limit } });
   return response.data;
 };
-export const getTotalRevenue = async () => {
-  const response = await api.get(`/orders/revenue`);
-  return response.data.total;
+export const getMonthlyRevenue = async () => {
+  const response = await api.get(`/orders/revenue/monthly`);
+  return response.data;
 };
 export const getOrdersCount = async () => {
   const response = await api.get(`/orders/count`);

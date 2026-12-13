@@ -31,13 +31,15 @@ const OrdersController = {
       res.status(500).json({ error: error.message });
     }
   },
-  getTotalRevenue: async (req, res) => {
+  getMonthlyRevenue: async (req, res) => {
+    // לפי שעון ישראל, כדי שרכישה בלילה הראשון של החודש לא תיספר בחודש הקודם
+    const date = { date: "$orderDate", timezone: "Asia/Jerusalem" };
     try {
-      const [result] = await orders.aggregate([
+      const monthlyTotals = await orders.aggregate([
         { $match: { status: "completed" } },
-        { $group: { _id: null, total: { $sum: "$totalAmount" } } },
+        { $group: { _id: { year: { $year: date }, month: { $month: date } }, total: { $sum: "$totalAmount" } } },
       ]);
-      res.status(200).json({ total: result?.total || 0 });
+      res.status(200).json(monthlyTotals.map(({ _id, total }) => ({ year: _id.year, month: _id.month, total })));
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
