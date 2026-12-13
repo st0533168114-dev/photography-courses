@@ -49,6 +49,8 @@
   --color-shadow-slate-10: rgba(15, 23, 42, 0.1);
   --color-focus-ring: rgba(47, 158, 147, 0.16);
 
+  --header-height: 81px;
+
   /* ריווחים */
   --space-1: 4px;
   --space-2: 8px;

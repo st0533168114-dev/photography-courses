@@ -1,4 +1,8 @@
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -51,4 +55,11 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
+}
+
+/* בטלפון ה-Header נשבר לכמה שורות, ודביק הוא היה מסתיר חלק גדול מהמסך */
+@media (max-width: 1024px) {
+  .header {
+    position: static;
+  }
 }
