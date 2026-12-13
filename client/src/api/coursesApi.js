@@ -28,7 +28,15 @@ export const changeCourseStatus = async (courseId, action) => {
   const response = await api.put(`/courses/${courseId}/status`, { action });
   return response.data;
 };
-export const deleteCourse = async (courseId) => {
+export const setCoursesSale = async (sale) => {
+  const response = await api.put(`/courses/sale`, sale);
+  return response.data;
+};
+export const removeCoursesSale = async (courseIds) => {
+  const response = await api.put(`/courses/sale/cancel`, { courseIds });
+  return response.data;
+};
+export const deleteCourse =async (courseId) => {
   const response = await api.delete(`/courses/${courseId}`);
   return response.data;
 };

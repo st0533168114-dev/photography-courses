@@ -8,6 +8,7 @@ const adminSections = [
   { to: "/admin/dashboard", prefix: "/admin/dashboard", label: "לוח בקרה" },
   { to: "/admin/categories/list", prefix: "/admin/categories", label: "ניהול קטגוריות" },
   { to: "/admin/courses/list", prefix: "/admin/courses", label: "ניהול קורסים" },
+  { to: "/admin/sales/list", prefix: "/admin/sales", label: "ניהול מבצעים" },
   { to: "/admin/users/list", prefix: "/admin/users", label: "ניהול משתמשים" },
   { to: "/admin/orders/list", prefix: "/admin/orders", label: "ניהול רכישות" },
   { to: "/admin/payments/list", prefix: "/admin/payments", label: "ניהול תשלומים" },

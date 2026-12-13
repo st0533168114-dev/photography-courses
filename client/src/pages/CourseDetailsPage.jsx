@@ -7,6 +7,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { getCourses, clearCoursesError } from "../redux/slices/coursesSlice";
 import styles from "../css/pages/CourseDetailsPage.module.css";
 
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+const getSaleTimeLeftText = (saleEndsAt) => {
+  const msLeft = new Date(saleEndsAt) - new Date();
+  if (msLeft >= DAY_MS) return `נשארו ${Math.ceil(msLeft / DAY_MS)} ימים במחיר המבצע`;
+  if (msLeft > HOUR_MS) return `נשארו ${Math.ceil(msLeft / HOUR_MS)} שעות במחיר המבצע`;
+  return "נשארה פחות משעה למבצע";
+};
+
 export default function CourseDetailsPage() {
   const {courseId}=useParams();
   const dispatch=useDispatch();
@@ -32,6 +42,8 @@ export default function CourseDetailsPage() {
   //מבדיל בין "עדיין בטעינה" ל"קורס לא קיים", כדי לא להיתקע על הודעת טעינה לצמיתות
   if (!course) return <p className={styles.status}>קורס לא נמצא.</p>;
 
+  const isOnSale = course.status === "available" && course.currentPrice < course.price;
+
   return (
     <>
       <Header></Header>
@@ -39,7 +51,11 @@ export default function CourseDetailsPage() {
       <main className={styles.main}>
         <img className={styles.image} src={course.courseImage} alt={course.courseName} />
         <h2 className={styles.title}>{course.courseName} </h2>
-        <p className={styles.price}>מחיר: {course.price}</p>
+        <p className={styles.price}>
+          <span>מחיר: {isOnSale ? course.currentPrice : course.price} ₪</span>
+          {isOnSale && <span className={styles.oldPrice}>{course.price} ₪</span>}
+        </p>
+        {isOnSale && <p className={styles.saleEnds}>{getSaleTimeLeftText(course.saleEndsAt)}</p>}
         <div className={styles.description}>
           {course.courseDescription}
         </div>

@@ -1,0 +1,59 @@
+.container {
+  padding: var(--space-4);
+  width: 100%;
+}
+
+.addBtn {
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-6);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--transition-base);
+}
+
+.addBtn:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.error {
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+.active {
+  color: var(--color-success);
+  font-weight: var(--font-weight-medium);
+}
+
+.expired {
+  color: var(--color-text-muted);
+}
+
+.cancelSelectedBtn {
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+  border: var(--border-width) solid var(--color-error);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.cancelSelectedBtn:hover:not(:disabled) {
+  background-color: var(--color-error-bg);
+}
+
+.cancelSelectedBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

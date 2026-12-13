@@ -40,6 +40,7 @@
 
 .imageWrapper {
   position: relative;
+  overflow: hidden;
 }
 
 .unavailableBanner {
@@ -50,6 +51,20 @@
   padding: var(--space-2) var(--space-4);
   background: var(--color-overlay-dark-60);
   color: var(--color-text-inverse);
+  text-align: center;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.saleBadge {
+  position: absolute;
+  top: 36px;
+  right: -64px;
+  width: 250px;
+  padding: var(--space-3) 0;
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--color-accent) 85%, transparent);
+  color: var(--color-text);
   text-align: center;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
@@ -99,10 +114,20 @@
 }
 
 .price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
   color: var(--color-accent);
   margin: 0;
+}
+
+.oldPrice {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
 }
 
 .loading {

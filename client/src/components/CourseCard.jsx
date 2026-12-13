@@ -10,6 +10,7 @@ export default function CourseCard(props) {
 
   const isAvailable = course.status === "available";
   const isPaid = course.price > 0;
+  const isOnSale = isAvailable && course.currentPrice < course.price;
   const isClickable = isPaid || isAvailable;
   const cardClass = [
     styles.card,
@@ -41,11 +42,15 @@ export default function CourseCard(props) {
     <div className={cardClass} onClick={handleCardClick}>
       <div className={styles.imageWrapper}>
         <img className={styles.image} src={course.courseImage} alt={course.courseName} />
+        {isOnSale && <span className={styles.saleBadge}>מבצע -{course.discountPercent}%</span>}
         {!isAvailable && <div className={styles.unavailableBanner}>לא זמין כעת</div>}
       </div>
       <div className={styles.body}>
         <h2 className={styles.title}>{course.courseName}</h2>
-        <p className={styles.price}>מחיר: {course.price}</p>
+        <p className={styles.price}>
+          <span>מחיר: {isOnSale ? course.currentPrice : course.price} ₪</span>
+          {isOnSale && <span className={styles.oldPrice}>{course.price} ₪</span>}
+        </p>
         <div className={styles.actions}>
           {isPaid ? (
             <>

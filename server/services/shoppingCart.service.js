@@ -1,10 +1,11 @@
 import courses from "../models/course.js";
+import { getCurrentPrice } from "./pricing.service.js";
 
 export const resolveCart = async (cart) => {
   const courseIds = cart.courseList.map((item) => item.courseId);
   const catalogCourses = await courses
     .find({ _id: { $in: courseIds } })
-    .select("courseName price courseImage status");
+    .select("courseName price discountPercent saleEndsAt courseImage status");
   const courseById = new Map(catalogCourses.map((item) => [item._id.toString(), item]));
 
   const courseList = cart.courseList
@@ -15,13 +16,15 @@ export const resolveCart = async (cart) => {
       if (!current) {
         return null;
       }
+      const price = getCurrentPrice(current);
       return {
         courseId: item.courseId,
         courseName: current.courseName,
-        price: current.price,
+        price,
+        regularPrice: current.price,
         courseImage: current.courseImage,
         isAvailable: current.status === "available",
-        previousPrice: current.price !== item.price ? item.price : undefined,
+        previousPrice: price !== item.price ? item.price : undefined,
       };
     })
     .filter((item) => item !== null);
@@ -30,5 +33,9 @@ export const resolveCart = async (cart) => {
     ...cart.toObject(),
     courseList,
     subtotal: courseList.reduce((sum, item) => (item.isAvailable ? sum + item.price : sum), 0),
+    totalSavings: courseList.reduce(
+      (sum, item) => (item.isAvailable ? sum + (item.regularPrice - item.price) : sum),
+      0
+    ),
   };
 };

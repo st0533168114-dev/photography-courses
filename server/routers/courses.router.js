@@ -14,7 +14,11 @@ CoursesRouter.get("/:id/lessons", optionalJwtMiddleware, CoursesController.getLe
 CoursesRouter.get("/:id", optionalJwtMiddleware, CoursesController.getById);
 CoursesRouter.post("/", jwtMiddleware, isAdminMiddleware, CoursesController.post);
 CoursesRouter.put("/:id/status", jwtMiddleware, isAdminMiddleware, CoursesController.changeStatus);
-CoursesRouter.put("/:id", jwtMiddleware, isAdminMiddleware, CoursesController.put);
+// מקבל רשימת קורסים בגוף הבקשה ולכן אין בנתיב id. חייב לבוא לפני /:id
+CoursesRouter.put("/sale", jwtMiddleware, isAdminMiddleware, CoursesController.setSale);
+// PUT ולא DELETE, כי לבקשת DELETE אין גוף מקובל, והרשימה נשלחת בגוף
+CoursesRouter.put("/sale/cancel", jwtMiddleware, isAdminMiddleware, CoursesController.removeSale);
+CoursesRouter.put("/:id",jwtMiddleware, isAdminMiddleware, CoursesController.put);
 CoursesRouter.delete("/:id", jwtMiddleware, isAdminMiddleware, CoursesController.delete);
 
 export default CoursesRouter;

@@ -17,6 +17,7 @@ export default function ShoppingCartPage() {
 
   const courseList = cart?.courseList || [];
   const subtotal = cart?.subtotal || 0;
+  const totalSavings = cart?.totalSavings || 0;
   const hasUnavailable = courseList.some((course) => course.isAvailable === false);
 
   // מסך הטעינה מוגבל לטעינה ראשונית - אחרת כל הוספה או מחיקה הייתה מעלימה את העגלה
@@ -55,6 +56,9 @@ export default function ShoppingCartPage() {
 
               <aside className={styles.summary}>
                 <h3 className={styles.total}>לתשלום: {subtotal} ₪</h3>
+                {totalSavings > 0 && (
+                  <p className={styles.savings}>חסכת בסך הכול {totalSavings} ₪</p>
+                )}
                 <PurchaseButton disabled={hasUnavailable} />
                 {hasUnavailable && (
                   <p className={styles.blockedNote}>
