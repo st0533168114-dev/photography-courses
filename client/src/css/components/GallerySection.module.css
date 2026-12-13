@@ -1,13 +1,12 @@
 .section {
-  padding: var(--space-8) 0;
+  padding: var(--space-9) 0;
   background: var(--color-text);
   text-align: center;
 }
 
 .heading {
-  margin: 0 0 var(--space-7);
+  composes: heading from "../shared/section.module.css";
   color: var(--color-text-inverse);
-  font-size: var(--font-size-xl);
 }
 
 .marquee {

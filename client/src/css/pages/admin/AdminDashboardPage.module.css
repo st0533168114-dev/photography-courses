@@ -32,9 +32,34 @@
   color: var(--color-primary);
 }
 
-.statHint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-disabled);
+.statIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+.tonePrimary {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.toneAccent {
+  background: var(--color-accent-light);
+  color: var(--color-accent-hover);
+}
+
+.toneInfo {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+.toneSuccess {
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .section {

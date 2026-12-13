@@ -1,14 +1,11 @@
 .section {
   max-width: 760px;
   margin: 0 auto;
-  padding: var(--space-3rem) var(--space-1rem) var(--space-4rem);
+  padding: var(--space-9) var(--space-4);
 }
 
 .heading {
-  text-align: center;
-  color: var(--color-primary);
-  margin-bottom: var(--space-1-5rem);
-  font-size: 1.8rem;
+  composes: heading from "../shared/section.module.css";
 }
 
 .list {
