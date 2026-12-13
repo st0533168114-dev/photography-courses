@@ -5,7 +5,7 @@
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: var(--space-4);
   margin-bottom: var(--space-7);
 }
@@ -19,6 +19,20 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
+}
+
+.statCard:hover {
+  border-color: var(--color-primary);
+  text-decoration: none;
+}
+
+.allLink {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
 }
 
 .statLabel {

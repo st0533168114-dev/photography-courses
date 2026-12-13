@@ -1,8 +1,12 @@
 import api from "./axiosConfig";
 
-export const getOrders = async (userId) => {
-  const response = await api.get(`/orders`, { params: userId ? { userId } : {} });
+export const getOrders = async (userId, limit) => {
+  const response = await api.get(`/orders`, { params: { userId, limit } });
   return response.data;
+};
+export const getTotalRevenue = async () => {
+  const response = await api.get(`/orders/revenue`);
+  return response.data.total;
 };
 export const getOrdersCount = async () => {
   const response = await api.get(`/orders/count`);

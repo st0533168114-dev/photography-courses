@@ -136,6 +136,27 @@ export function MessagesIcon() {
   );
 }
 
+export function RevenueIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 20h16" />
+      <path d="M7 20v-6" />
+      <path d="M12 20V9" />
+      <path d="M17 20V4" />
+    </svg>
+  );
+}
+
 export function DashboardIcon() {
   return (
     <svg

@@ -7,6 +7,7 @@ const OrdersRouter = express.Router();
 OrdersRouter.get("/", jwtMiddleware, isAdminMiddleware, OrdersController.get);
 OrdersRouter.get("/user-orders", jwtMiddleware, OrdersController.getUserOrders);
 OrdersRouter.get("/count", jwtMiddleware, isAdminMiddleware, OrdersController.getCount);
+OrdersRouter.get("/revenue", jwtMiddleware, isAdminMiddleware, OrdersController.getTotalRevenue);
 OrdersRouter.get("/:id", jwtMiddleware, OrdersController.getById);
 OrdersRouter.post("/", jwtMiddleware, OrdersController.post);
 // הבעלות על ההזמנה נבדקת בבקר

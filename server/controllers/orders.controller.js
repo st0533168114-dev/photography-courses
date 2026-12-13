@@ -16,7 +16,8 @@ const OrdersController = {
         .find(filter)
         .populate("userId", "firstName lastName email")
         .populate("paymentsList")
-        .sort({ orderDate: -1 });
+        .sort({ orderDate: -1 })
+        .limit(Number(req.query.limit) || 0);
       res.status(200).json(ordersList);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -26,6 +27,17 @@ const OrdersController = {
     try {
       const count = await orders.countDocuments({});
       res.status(200).json({ count });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+  getTotalRevenue: async (req, res) => {
+    try {
+      const [result] = await orders.aggregate([
+        { $match: { status: "completed" } },
+        { $group: { _id: null, total: { $sum: "$totalAmount" } } },
+      ]);
+      res.status(200).json({ total: result?.total || 0 });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
