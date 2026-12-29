@@ -32,6 +32,7 @@ import AdminSiteImagesPage from "./pages/admin/AdminSiteImagesPage";
 import AdminSalesPage from "./pages/admin/AdminSalesPage";
 import AdminRoute from "./components/AdminRoute";
 import SessionExpiryListener from "./components/SessionExpiryListener";
+import ScrollToTop from "./components/ScrollToTop";
 import CreateOrderPage from "./pages/CreateOrderPage";
 import PaymentConfirmationPage from "./pages/PaymentConfirmationPage";
 
@@ -67,6 +68,7 @@ function App() {
     <>
       <BrowserRouter>
         <SessionExpiryListener />
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<HomePage />}></Route>
           <Route path="/about" element={<AboutPage />}></Route>
