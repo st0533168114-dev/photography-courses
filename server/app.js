@@ -15,6 +15,7 @@ import mediaRouter from "./routers/media.router.js";
 import contactMessagesRouter from "./routers/contactMessages.router.js";
 import siteImagesRouter from "./routers/siteImages.router.js";
 import recommendationsRouter from "./routers/recommendations.router.js";
+import assistantRouter from "./routers/assistant.router.js";
 
 const app = express();
 const PORT = process.env.PORT || 1234;
@@ -46,6 +47,7 @@ app.use("/media", mediaRouter);
 app.use("/contactMessages", contactMessagesRouter);
 app.use("/siteImages", siteImagesRouter);
 app.use("/recommendations", recommendationsRouter);
+app.use("/assistant", assistantRouter);
 
 app.listen(PORT, () => {
   console.log(`Server running on port: ${PORT}`);
