@@ -33,6 +33,7 @@ import AdminSalesPage from "./pages/admin/AdminSalesPage";
 import AdminRoute from "./components/AdminRoute";
 import SessionExpiryListener from "./components/SessionExpiryListener";
 import ScrollToTop from "./components/ScrollToTop";
+import CourseAssistant from "./components/CourseAssistant";
 import CreateOrderPage from "./pages/CreateOrderPage";
 import PaymentConfirmationPage from "./pages/PaymentConfirmationPage";
 
@@ -69,6 +70,7 @@ function App() {
       <BrowserRouter>
         <SessionExpiryListener />
         <ScrollToTop />
+        <CourseAssistant />
         <Routes>
           <Route path="/" element={<HomePage />}></Route>
           <Route path="/about" element={<AboutPage />}></Route>

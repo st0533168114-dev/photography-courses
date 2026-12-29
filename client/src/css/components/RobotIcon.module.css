@@ -1,0 +1,18 @@
+/* Styles for RobotIcon */
+
+.line {
+  fill: var(--color-text);
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.head {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.eye {
+  fill: var(--color-primary);
+}
