@@ -6,6 +6,9 @@
 
 .heading {
   composes: heading from "../shared/section.module.css";
+}
+
+.section .heading {
   color: var(--color-text-inverse);
 }
 
