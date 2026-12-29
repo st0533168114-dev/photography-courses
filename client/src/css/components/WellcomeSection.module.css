@@ -10,22 +10,31 @@
   position: relative;
   overflow: hidden;
 
-  /* רקע בצבע המותג כשאין תמונות או שהטעינה נכשלה */
-  background-color: var(--color-primary);
+  /* רקע כהה ניטרלי כשאין תמונות או שהטעינה נכשלה, כדי שלא יבצבץ צבע בין התמונות */
+  background-color: var(--color-text);
 }
 
+/* כל התמונות גלויות זו מתחת לזו, והפעילה מתפוגגת מעליהן: כך אף רגע לא נחשף הרקע */
 .slide {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 1s ease-in-out;
 }
 
 .active {
-  opacity: 1;
+  z-index: 1;
+  animation: fadeIn 1s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .overlay {
