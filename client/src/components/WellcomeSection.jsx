@@ -8,7 +8,7 @@ export default function WellcomeSection() {
   const dispatch = useDispatch();
   const siteImagesList = useSelector((state) => state.siteImages.siteImagesList || []);
   const siteImagesListStatus = useSelector((state) => state.siteImages.listStatus);
-  const [currentImage, setCurrentImage] = useState(0);
+  const [slide, setSlide] = useState({ current: 0, previous: null });
 
   const heroImages = siteImagesList.filter((img) => img.section === "hero");
 
@@ -23,21 +23,26 @@ export default function WellcomeSection() {
       return;
     }
     const interval = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % heroImages.length);
+      setSlide((prev) => ({ current: (prev.current + 1) % heroImages.length, previous: prev.current }));
     }, 3000);
 
     return () => clearInterval(interval);
   }, [heroImages.length]);
 
+  const getSlideClassName = (index) => {
+    if (index === slide.current) {
+      return `${styles.slide} ${styles.active}`;
+    }
+    if (index === slide.previous) {
+      return `${styles.slide} ${styles.previous}`;
+    }
+    return styles.slide;
+  };
+
   return (
     <section className={styles.section}>
       {heroImages.map((img, index) => (
-        <img
-          key={img._id}
-          src={img.imageUrl}
-          alt=""
-          className={`${styles.slide} ${index === currentImage ? styles.active : ""}`}
-        />
+        <img key={img._id} src={img.imageUrl} alt="" className={getSlideClassName(index)} />
       ))}
 
       <div className={styles.overlay}>
