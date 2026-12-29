@@ -12,7 +12,7 @@ export default function RevealOnScroll(props) {
         setIsVisible(true);
         observer.disconnect();
       }
-    }, { rootMargin: "0px 0px -15% 0px" });
+    }, { rootMargin: "0px 0px -8% 0px" });
     observer.observe(wrapperRef.current);
     return () => observer.disconnect();
   }, []);
