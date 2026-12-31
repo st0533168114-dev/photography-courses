@@ -8,11 +8,13 @@ Full-stack e-commerce platform for digital photography courses, built end-to-end
 - Course catalog, shopping cart & digital course purchases
 - Payments with PayPal: course access is granted only after a verified capture
 - Pending payments are verified with PayPal: paid orders are completed and abandoned ones are cancelled
-- Admin management interface
+- AI course assistant ("Cheese", powered by Claude) that recommends courses from the live catalog to logged-in users, with a per-user rate limit
+- Personal area with editable details and purchase history
+- Admin panel with a dashboard (monthly revenue chart, recent orders, quick actions) and search and filters for users and courses
 - Signed direct browser uploads to Cloudinary, with server-side URL validation
 - Lesson player for free and purchased courses (Vimeo / YouTube)
 - Time-limited course sales with a discount and end date
-- Student gallery, banner images and graduate recommendations, managed by the admin
+- Student gallery, banner and about page images, FAQ and graduate recommendations, managed by the admin
 - Contact form with message management in the admin panel
 - Email login with automatic session renewal
 - RESTful API with Express & Mongoose (MongoDB)
@@ -33,7 +35,7 @@ Payments run on PayPal Sandbox, so no real money is charged.
 
 ## 🛠️ Technologies
 - **Frontend:** React 19 · Vite · Redux Toolkit · React Router v7 · Axios · CSS Modules · Swiper · PayPal JS SDK · Cloudinary
-- **Backend:** Node.js · Express 5 · Mongoose (MongoDB) · JWT · bcrypt · Cloudinary · PayPal REST API
+- **Backend:** Node.js · Express 5 · Mongoose (MongoDB) · JWT · bcrypt · Cloudinary · PayPal REST API · Claude API · Zod
 - **Deployment:** Vercel (client) · Render (server)
 
 ## 📁 Project Structure
@@ -53,11 +55,11 @@ photography-courses/
     ├── controllers/  # Request handling
     ├── services/     # Logic shared between controllers
     ├── models/       # Mongoose schemas
-    └── middlewares/  # JWT authentication and admin authorization
+    └── middlewares/  # Authentication, admin authorization and rate limiting
 ```
 
 ## 🔌 API Routes
-`/users` · `/courses` · `/categories` · `/shoppingCarts` · `/orders` · `/payments` · `/faq` · `/media` · `/contactMessages` · `/siteImages` · `/recommendations`
+`/users` · `/courses` · `/categories` · `/shoppingCarts` · `/orders` · `/payments` · `/faq` · `/media` · `/contactMessages` · `/siteImages` · `/recommendations` · `/assistant`
 
 ## 🚀 Getting Started
 
@@ -83,6 +85,7 @@ npm start              # http://localhost:1234
 | `PAYPAL_CLIENT_ID` | PayPal REST app client ID |
 | `PAYPAL_CLIENT_SECRET` | PayPal REST app secret |
 | `PAYPAL_API_BASE` | `https://api-m.sandbox.paypal.com` (sandbox) or `https://api-m.paypal.com` (live) |
+| `ANTHROPIC_API_KEY` | Claude API key for the course assistant; without it only the assistant is unavailable |
 
 ### Client
 ```bash
